@@ -1,0 +1,1412 @@
+{
+  "dataset": {
+    "total_rows": 4553,
+    "rows_with_prev_esg": 3760,
+    "rows_without_prev_esg": 793,
+    "companies": 779,
+    "years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "feature_groups": {
+      "stock_price": [
+        "avg_close",
+        "avg_volume",
+        "price_std",
+        "price_return",
+        "volatility",
+        "max_price",
+        "min_price",
+        "price_range",
+        "trading_days",
+        "avg_daily_amount",
+        "market_cap",
+        "shares",
+        "log_market_cap"
+      ],
+      "financial_statements": [
+        "revenue",
+        "operating_income",
+        "net_income",
+        "operating_margin",
+        "net_margin",
+        "roe",
+        "debt_ratio",
+        "quick_ratio",
+        "eps",
+        "per",
+        "bps",
+        "pbr"
+      ],
+      "binary": [
+        "sustainability_report",
+        "governance_report"
+      ]
+    },
+    "total_features_exp1": 41
+  },
+  "baselines": {
+    "majority_7class": 0.25079787234042555,
+    "majority_3class": 0.4800531914893617
+  },
+  "exp1_all_features": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5893617021276596,
+        "accuracy_std": 0.02084672121517598,
+        "macro_f1": 0.5145742711166215,
+        "macro_f1_std": 0.027134902023415473,
+        "weighted_f1": 0.5787170302914195,
+        "weighted_f1_std": 0.019863535989916442
+      },
+      "LightGBM": {
+        "accuracy": 0.5813829787234044,
+        "accuracy_std": 0.026467777243882388,
+        "macro_f1": 0.5056060984469912,
+        "macro_f1_std": 0.038485002731909586,
+        "weighted_f1": 0.5707378768204824,
+        "weighted_f1_std": 0.02709015798996633
+      },
+      "RandomForest": {
+        "accuracy": 0.5912234042553192,
+        "accuracy_std": 0.02526735718407153,
+        "macro_f1": 0.4631623006654729,
+        "macro_f1_std": 0.01731795672786582,
+        "weighted_f1": 0.5696875276292956,
+        "weighted_f1_std": 0.02443274068411011
+      },
+      "SVM": {
+        "accuracy": 0.5664893617021277,
+        "accuracy_std": 0.013639235537189449,
+        "macro_f1": 0.47922985499277787,
+        "macro_f1_std": 0.021270210678249527,
+        "weighted_f1": 0.5570810050477777,
+        "weighted_f1_std": 0.013212783198405676
+      },
+      "MLP": {
+        "accuracy": 0.5789893617021277,
+        "accuracy_std": 0.013393274800015073,
+        "macro_f1": 0.47655604662947637,
+        "macro_f1_std": 0.02624116171298006,
+        "weighted_f1": 0.5657230121079324,
+        "weighted_f1_std": 0.016297001069312967
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5656914893617021,
+        "accuracy_std": 0.019022930576859234,
+        "macro_f1": 0.44835608986659736,
+        "macro_f1_std": 0.02360893504575513,
+        "weighted_f1": 0.5458284400102217,
+        "weighted_f1_std": 0.01929233928424857
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.790159574468085,
+        "accuracy_std": 0.009034727527373922,
+        "macro_f1": 0.764382951359382,
+        "macro_f1_std": 0.010015146599494446,
+        "weighted_f1": 0.7879706166118674,
+        "weighted_f1_std": 0.009397463694663696
+      },
+      "LightGBM": {
+        "accuracy": 0.7930851063829788,
+        "accuracy_std": 0.011580606945253834,
+        "macro_f1": 0.7671467722712785,
+        "macro_f1_std": 0.013391310736740216,
+        "weighted_f1": 0.79099043406303,
+        "weighted_f1_std": 0.012165926316320727
+      },
+      "RandomForest": {
+        "accuracy": 0.7882978723404255,
+        "accuracy_std": 0.015124539583098884,
+        "macro_f1": 0.7605179333357628,
+        "macro_f1_std": 0.015308705612399255,
+        "weighted_f1": 0.784557890358028,
+        "weighted_f1_std": 0.014505892398403053
+      },
+      "SVM": {
+        "accuracy": 0.7808510638297872,
+        "accuracy_std": 0.015217786703106353,
+        "macro_f1": 0.7543872098125448,
+        "macro_f1_std": 0.016743150739064253,
+        "weighted_f1": 0.7778484087430543,
+        "weighted_f1_std": 0.015533021111358259
+      },
+      "MLP": {
+        "accuracy": 0.776063829787234,
+        "accuracy_std": 0.014312366007525237,
+        "macro_f1": 0.7491672987869301,
+        "macro_f1_std": 0.013873597298476372,
+        "weighted_f1": 0.7725388751008956,
+        "weighted_f1_std": 0.013363206550510228
+      },
+      "LogisticRegression": {
+        "accuracy": 0.7797872340425531,
+        "accuracy_std": 0.014262859231693521,
+        "macro_f1": 0.7542054792125186,
+        "macro_f1_std": 0.016508598138097866,
+        "weighted_f1": 0.776360024346762,
+        "weighted_f1_std": 0.015010854349790723
+      }
+    }
+  },
+  "exp2_stock_price_only": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5853723404255319,
+        "accuracy_std": 0.0214652540148735,
+        "macro_f1": 0.5078836058582279,
+        "macro_f1_std": 0.03252057155849951,
+        "weighted_f1": 0.5746339083607094,
+        "weighted_f1_std": 0.022356347771290773
+      },
+      "LightGBM": {
+        "accuracy": 0.5784574468085106,
+        "accuracy_std": 0.022425748918971044,
+        "macro_f1": 0.5030082911620821,
+        "macro_f1_std": 0.04017984691780491,
+        "weighted_f1": 0.5682428167877388,
+        "weighted_f1_std": 0.024576425647469827
+      },
+      "RandomForest": {
+        "accuracy": 0.5898936170212765,
+        "accuracy_std": 0.01672785658884724,
+        "macro_f1": 0.4699659668451817,
+        "macro_f1_std": 0.010394217689085439,
+        "weighted_f1": 0.5692103844068832,
+        "weighted_f1_std": 0.016392410815911126
+      },
+      "SVM": {
+        "accuracy": 0.5795212765957447,
+        "accuracy_std": 0.014058058815321812,
+        "macro_f1": 0.5095671580703167,
+        "macro_f1_std": 0.020185396066201493,
+        "weighted_f1": 0.5711938732618325,
+        "weighted_f1_std": 0.014147018997275305
+      },
+      "MLP": {
+        "accuracy": 0.5757978723404256,
+        "accuracy_std": 0.021293211597072433,
+        "macro_f1": 0.4629714945886799,
+        "macro_f1_std": 0.03393423159235357,
+        "weighted_f1": 0.5610439466917081,
+        "weighted_f1_std": 0.022861461246643802
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5678191489361701,
+        "accuracy_std": 0.022124079088388763,
+        "macro_f1": 0.45346680206756645,
+        "macro_f1_std": 0.032164489018560116,
+        "weighted_f1": 0.5474805644436886,
+        "weighted_f1_std": 0.022336520443292793
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.7946808510638297,
+        "accuracy_std": 0.0053588940637260074,
+        "macro_f1": 0.7698168259071189,
+        "macro_f1_std": 0.00521306223226568,
+        "weighted_f1": 0.7927909049436582,
+        "weighted_f1_std": 0.005751532934312883
+      },
+      "LightGBM": {
+        "accuracy": 0.7933510638297874,
+        "accuracy_std": 0.013783679276436126,
+        "macro_f1": 0.7689588009128583,
+        "macro_f1_std": 0.013720018519448035,
+        "weighted_f1": 0.7923046269934241,
+        "weighted_f1_std": 0.013366868282746146
+      },
+      "RandomForest": {
+        "accuracy": 0.785904255319149,
+        "accuracy_std": 0.011408303505067672,
+        "macro_f1": 0.7590379048777837,
+        "macro_f1_std": 0.010295365301685245,
+        "weighted_f1": 0.7828695681991305,
+        "weighted_f1_std": 0.010254753047179077
+      },
+      "SVM": {
+        "accuracy": 0.7805851063829787,
+        "accuracy_std": 0.014247973655296686,
+        "macro_f1": 0.7562673529805928,
+        "macro_f1_std": 0.015047004331824902,
+        "weighted_f1": 0.7780243001689243,
+        "weighted_f1_std": 0.015164371638025434
+      },
+      "MLP": {
+        "accuracy": 0.7808510638297872,
+        "accuracy_std": 0.015147905176487368,
+        "macro_f1": 0.7557359043980687,
+        "macro_f1_std": 0.017758416328771995,
+        "weighted_f1": 0.7782221721425928,
+        "weighted_f1_std": 0.016997093210563557
+      },
+      "LogisticRegression": {
+        "accuracy": 0.7776595744680852,
+        "accuracy_std": 0.019478546195319763,
+        "macro_f1": 0.75090164879233,
+        "macro_f1_std": 0.022229670741291997,
+        "weighted_f1": 0.773566880775246,
+        "weighted_f1_std": 0.021050900144811736
+      }
+    }
+  },
+  "exp3_financial_only": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5257978723404255,
+        "accuracy_std": 0.012715992646682902,
+        "macro_f1": 0.44373126098523175,
+        "macro_f1_std": 0.010905165754769932,
+        "weighted_f1": 0.5093218956218977,
+        "weighted_f1_std": 0.008013868962019699
+      },
+      "LightGBM": {
+        "accuracy": 0.5228723404255319,
+        "accuracy_std": 0.012514138676615534,
+        "macro_f1": 0.43641693331726306,
+        "macro_f1_std": 0.01895142210182493,
+        "weighted_f1": 0.5063231586732572,
+        "weighted_f1_std": 0.008701150841194457
+      },
+      "RandomForest": {
+        "accuracy": 0.549468085106383,
+        "accuracy_std": 0.02031399622758332,
+        "macro_f1": 0.39414849923167494,
+        "macro_f1_std": 0.017306687569897762,
+        "weighted_f1": 0.5121222216778711,
+        "weighted_f1_std": 0.019956954475390747
+      },
+      "SVM": {
+        "accuracy": 0.5343085106382979,
+        "accuracy_std": 0.018719323781667845,
+        "macro_f1": 0.427845279718382,
+        "macro_f1_std": 0.008564139226238878,
+        "weighted_f1": 0.5256652386553162,
+        "weighted_f1_std": 0.01190045607195114
+      },
+      "MLP": {
+        "accuracy": 0.5484042553191489,
+        "accuracy_std": 0.010724385720029777,
+        "macro_f1": 0.422217800515694,
+        "macro_f1_std": 0.030363599761544725,
+        "weighted_f1": 0.5208889736043694,
+        "weighted_f1_std": 0.012330488293486836
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5502659574468085,
+        "accuracy_std": 0.018719323781667865,
+        "macro_f1": 0.4097511682287497,
+        "macro_f1_std": 0.01762693365981573,
+        "weighted_f1": 0.5172192530245244,
+        "weighted_f1_std": 0.0156223413037183
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.7470744680851062,
+        "accuracy_std": 0.010484257098099482,
+        "macro_f1": 0.7133033060885221,
+        "macro_f1_std": 0.010806340492598982,
+        "weighted_f1": 0.7388131519414982,
+        "weighted_f1_std": 0.009905812767596407
+      },
+      "LightGBM": {
+        "accuracy": 0.7446808510638296,
+        "accuracy_std": 0.014173311270717264,
+        "macro_f1": 0.7104438601166969,
+        "macro_f1_std": 0.01633904215027089,
+        "weighted_f1": 0.7366944234431525,
+        "weighted_f1_std": 0.014787263974341918
+      },
+      "RandomForest": {
+        "accuracy": 0.7569148936170214,
+        "accuracy_std": 0.014133330059134504,
+        "macro_f1": 0.7238189009973668,
+        "macro_f1_std": 0.01652057518976449,
+        "weighted_f1": 0.7487743225787604,
+        "weighted_f1_std": 0.014404196782177994
+      },
+      "SVM": {
+        "accuracy": 0.7452127659574467,
+        "accuracy_std": 0.016958828262691326,
+        "macro_f1": 0.7213552238858887,
+        "macro_f1_std": 0.01879208518605495,
+        "weighted_f1": 0.7431388113478186,
+        "weighted_f1_std": 0.0162776055443162
+      },
+      "MLP": {
+        "accuracy": 0.7651595744680851,
+        "accuracy_std": 0.021435576254904127,
+        "macro_f1": 0.7351664329068397,
+        "macro_f1_std": 0.026304502699348063,
+        "weighted_f1": 0.7587485266881467,
+        "weighted_f1_std": 0.023716140790584202
+      },
+      "LogisticRegression": {
+        "accuracy": 0.7646276595744681,
+        "accuracy_std": 0.017133110008943003,
+        "macro_f1": 0.734508517626465,
+        "macro_f1_std": 0.019342183969286036,
+        "weighted_f1": 0.7577691964074322,
+        "weighted_f1_std": 0.017956526877672425
+      }
+    }
+  },
+  "exp4_no_prev_esg": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5101063829787235,
+        "accuracy_std": 0.019770497383027462,
+        "macro_f1": 0.40778738701861944,
+        "macro_f1_std": 0.027108150059973562,
+        "weighted_f1": 0.4924034636634492,
+        "weighted_f1_std": 0.02189514887590604
+      },
+      "LightGBM": {
+        "accuracy": 0.5010638297872341,
+        "accuracy_std": 0.018143678617883564,
+        "macro_f1": 0.4120872228563625,
+        "macro_f1_std": 0.033036984536235346,
+        "weighted_f1": 0.4878187082750077,
+        "weighted_f1_std": 0.021210271257282295
+      },
+      "RandomForest": {
+        "accuracy": 0.5117021276595745,
+        "accuracy_std": 0.01605466837530487,
+        "macro_f1": 0.3825973659237377,
+        "macro_f1_std": 0.014527498989712902,
+        "weighted_f1": 0.484241163530453,
+        "weighted_f1_std": 0.015844608124267242
+      },
+      "SVM": {
+        "accuracy": 0.4704787234042553,
+        "accuracy_std": 0.007952083184960677,
+        "macro_f1": 0.36101339475368155,
+        "macro_f1_std": 0.016494543341106938,
+        "weighted_f1": 0.44719853501968965,
+        "weighted_f1_std": 0.008385225503631554
+      },
+      "MLP": {
+        "accuracy": 0.48085106382978726,
+        "accuracy_std": 0.010043195525797457,
+        "macro_f1": 0.35004287294882486,
+        "macro_f1_std": 0.015179245423971371,
+        "weighted_f1": 0.44656810893011645,
+        "weighted_f1_std": 0.009236243228882862
+      },
+      "LogisticRegression": {
+        "accuracy": 0.4781914893617022,
+        "accuracy_std": 0.01092046019555735,
+        "macro_f1": 0.34510686161920634,
+        "macro_f1_std": 0.015384636238664347,
+        "weighted_f1": 0.4448081000669249,
+        "weighted_f1_std": 0.01122762684957536
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.710372340425532,
+        "accuracy_std": 0.016032624333086727,
+        "macro_f1": 0.67634409547554,
+        "macro_f1_std": 0.016642081463551887,
+        "weighted_f1": 0.7030502462881708,
+        "weighted_f1_std": 0.015834230754843165
+      },
+      "LightGBM": {
+        "accuracy": 0.7031914893617021,
+        "accuracy_std": 0.01784889546336437,
+        "macro_f1": 0.6679738096930582,
+        "macro_f1_std": 0.020773738867921276,
+        "weighted_f1": 0.6969399193077005,
+        "weighted_f1_std": 0.018445550647281504
+      },
+      "RandomForest": {
+        "accuracy": 0.6936170212765957,
+        "accuracy_std": 0.012604250650077439,
+        "macro_f1": 0.6496319775426611,
+        "macro_f1_std": 0.009655471676999731,
+        "weighted_f1": 0.6797015297772202,
+        "weighted_f1_std": 0.010012315510242443
+      },
+      "SVM": {
+        "accuracy": 0.6779255319148936,
+        "accuracy_std": 0.008468980493665231,
+        "macro_f1": 0.6334618906951374,
+        "macro_f1_std": 0.010344282015815127,
+        "weighted_f1": 0.665035678987661,
+        "weighted_f1_std": 0.008172453691097462
+      },
+      "MLP": {
+        "accuracy": 0.6829787234042554,
+        "accuracy_std": 0.010113379437144441,
+        "macro_f1": 0.6339870805883154,
+        "macro_f1_std": 0.013664444515724693,
+        "weighted_f1": 0.6653736995476514,
+        "weighted_f1_std": 0.013251965588287918
+      },
+      "LogisticRegression": {
+        "accuracy": 0.6726063829787233,
+        "accuracy_std": 0.011201829621623766,
+        "macro_f1": 0.6245030031226579,
+        "macro_f1_std": 0.009100682883949877,
+        "weighted_f1": 0.6554364845770861,
+        "weighted_f1_std": 0.008543094294403041
+      }
+    }
+  },
+  "exp4b_stock_only_no_prev": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5098404255319149,
+        "accuracy_std": 0.020404327424272995,
+        "macro_f1": 0.4152859904543882,
+        "macro_f1_std": 0.03401037089172607,
+        "weighted_f1": 0.4931381671232294,
+        "weighted_f1_std": 0.021912658353153248
+      },
+      "LightGBM": {
+        "accuracy": 0.5135638297872341,
+        "accuracy_std": 0.016381769781313275,
+        "macro_f1": 0.4301817186767007,
+        "macro_f1_std": 0.022765929526202055,
+        "weighted_f1": 0.5005019090235654,
+        "weighted_f1_std": 0.016724691521527568
+      },
+      "RandomForest": {
+        "accuracy": 0.5125,
+        "accuracy_std": 0.011971039824390297,
+        "macro_f1": 0.38673134546509325,
+        "macro_f1_std": 0.00948676445008751,
+        "weighted_f1": 0.4851678572003271,
+        "weighted_f1_std": 0.01151872450799249
+      },
+      "SVM": {
+        "accuracy": 0.4781914893617022,
+        "accuracy_std": 0.010321068038261843,
+        "macro_f1": 0.37288015863365487,
+        "macro_f1_std": 0.013322024399187003,
+        "weighted_f1": 0.4546729343482186,
+        "weighted_f1_std": 0.006511876970373529
+      },
+      "MLP": {
+        "accuracy": 0.4867021276595745,
+        "accuracy_std": 0.00921303621047275,
+        "macro_f1": 0.35781566482024396,
+        "macro_f1_std": 0.00987046943616923,
+        "weighted_f1": 0.45390919556625214,
+        "weighted_f1_std": 0.012349144988352144
+      },
+      "LogisticRegression": {
+        "accuracy": 0.4752659574468085,
+        "accuracy_std": 0.010423360607587985,
+        "macro_f1": 0.3388010906337967,
+        "macro_f1_std": 0.009130533665730805,
+        "weighted_f1": 0.44064485484699123,
+        "weighted_f1_std": 0.009032780096706912
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.7191489361702128,
+        "accuracy_std": 0.01010638297872338,
+        "macro_f1": 0.6867883193808214,
+        "macro_f1_std": 0.010270513429041922,
+        "weighted_f1": 0.712840216725988,
+        "weighted_f1_std": 0.009757340505667011
+      },
+      "LightGBM": {
+        "accuracy": 0.7095744680851064,
+        "accuracy_std": 0.01583731375633978,
+        "macro_f1": 0.6776016810980396,
+        "macro_f1_std": 0.016648570302099226,
+        "weighted_f1": 0.7038956557650532,
+        "weighted_f1_std": 0.015006255832422332
+      },
+      "RandomForest": {
+        "accuracy": 0.6970744680851064,
+        "accuracy_std": 0.02398635401252018,
+        "macro_f1": 0.6556542125146028,
+        "macro_f1_std": 0.026139323092882312,
+        "weighted_f1": 0.6844467578585498,
+        "weighted_f1_std": 0.02422612890801332
+      },
+      "SVM": {
+        "accuracy": 0.6864361702127659,
+        "accuracy_std": 0.002712244422123818,
+        "macro_f1": 0.6445535034458618,
+        "macro_f1_std": 0.004149295333864575,
+        "weighted_f1": 0.6736297891527429,
+        "weighted_f1_std": 0.00325506685979518
+      },
+      "MLP": {
+        "accuracy": 0.6787234042553191,
+        "accuracy_std": 0.014410869344834123,
+        "macro_f1": 0.6345013354630026,
+        "macro_f1_std": 0.017813533374827946,
+        "weighted_f1": 0.6645312637758938,
+        "weighted_f1_std": 0.014837667938369919
+      },
+      "LogisticRegression": {
+        "accuracy": 0.6734042553191488,
+        "accuracy_std": 0.009081580361150973,
+        "macro_f1": 0.6247511580284817,
+        "macro_f1_std": 0.008496780773566123,
+        "weighted_f1": 0.6552246515062197,
+        "weighted_f1_std": 0.007040521748343859
+      }
+    }
+  },
+  "exp5_prev_esg_only": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5473404255319149,
+        "accuracy_std": 0.017753531136466643,
+        "macro_f1": 0.4383423114601589,
+        "macro_f1_std": 0.02554214195747245,
+        "weighted_f1": 0.5425205155213981,
+        "weighted_f1_std": 0.020771784117994952
+      },
+      "LightGBM": {
+        "accuracy": 0.5507978723404254,
+        "accuracy_std": 0.020313996227583314,
+        "macro_f1": 0.4526125811659177,
+        "macro_f1_std": 0.016780764069459227,
+        "weighted_f1": 0.5529245915276153,
+        "weighted_f1_std": 0.018980182425974844
+      },
+      "RandomForest": {
+        "accuracy": 0.5507978723404254,
+        "accuracy_std": 0.020313996227583314,
+        "macro_f1": 0.4526125811659177,
+        "macro_f1_std": 0.016780764069459227,
+        "weighted_f1": 0.5529245915276153,
+        "weighted_f1_std": 0.018980182425974844
+      },
+      "SVM": {
+        "accuracy": 0.5507978723404254,
+        "accuracy_std": 0.020313996227583314,
+        "macro_f1": 0.4526125811659177,
+        "macro_f1_std": 0.016780764069459227,
+        "weighted_f1": 0.5529245915276153,
+        "weighted_f1_std": 0.018980182425974844
+      },
+      "MLP": {
+        "accuracy": 0.5465425531914893,
+        "accuracy_std": 0.017215481204981137,
+        "macro_f1": 0.4376524758435427,
+        "macro_f1_std": 0.027710306369816123,
+        "weighted_f1": 0.5359663345350333,
+        "weighted_f1_std": 0.02462897903715215
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5470744680851063,
+        "accuracy_std": 0.015792588126918635,
+        "macro_f1": 0.39241162241357774,
+        "macro_f1_std": 0.013286438310378169,
+        "weighted_f1": 0.5124292519922558,
+        "weighted_f1_std": 0.0148046625358585
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.7582446808510638,
+        "accuracy_std": 0.019332746644027895,
+        "macro_f1": 0.7448601923815233,
+        "macro_f1_std": 0.020315445784389707,
+        "weighted_f1": 0.7635156839905677,
+        "weighted_f1_std": 0.018694755924214757
+      },
+      "LightGBM": {
+        "accuracy": 0.7582446808510638,
+        "accuracy_std": 0.019332746644027895,
+        "macro_f1": 0.7448601923815233,
+        "macro_f1_std": 0.020315445784389707,
+        "weighted_f1": 0.7635156839905677,
+        "weighted_f1_std": 0.018694755924214757
+      },
+      "RandomForest": {
+        "accuracy": 0.7582446808510638,
+        "accuracy_std": 0.019332746644027895,
+        "macro_f1": 0.7448601923815233,
+        "macro_f1_std": 0.020315445784389707,
+        "weighted_f1": 0.7635156839905677,
+        "weighted_f1_std": 0.018694755924214757
+      },
+      "SVM": {
+        "accuracy": 0.7582446808510638,
+        "accuracy_std": 0.019332746644027895,
+        "macro_f1": 0.7448601923815233,
+        "macro_f1_std": 0.020315445784389707,
+        "weighted_f1": 0.7635156839905677,
+        "weighted_f1_std": 0.018694755924214757
+      },
+      "MLP": {
+        "accuracy": 0.7513297872340425,
+        "accuracy_std": 0.010436923867206677,
+        "macro_f1": 0.7307671691881222,
+        "macro_f1_std": 0.015800779617798525,
+        "weighted_f1": 0.7507574323978321,
+        "weighted_f1_std": 0.014307049959964846
+      },
+      "LogisticRegression": {
+        "accuracy": 0.7582446808510638,
+        "accuracy_std": 0.019332746644027895,
+        "macro_f1": 0.7448601923815233,
+        "macro_f1_std": 0.020315445784389707,
+        "weighted_f1": 0.7635156839905677,
+        "weighted_f1_std": 0.018694755924214757
+      }
+    }
+  },
+  "exp6_temporal": {
+    "train_years": [
+      2022,
+      2023
+    ],
+    "test_years": [
+      2024,
+      2025
+    ],
+    "train_size": 1484,
+    "test_size": 1548,
+    "all_features": {
+      "7-class": {
+        "XGBoost": {
+          "accuracy": 0.5801033591731266,
+          "macro_f1": 0.43783356013956665,
+          "weighted_f1": 0.5615480325375598
+        },
+        "LightGBM": {
+          "accuracy": 0.5729974160206718,
+          "macro_f1": 0.4339379161445991,
+          "weighted_f1": 0.5550219043290111
+        },
+        "RandomForest": {
+          "accuracy": 0.584625322997416,
+          "macro_f1": 0.4012913190515735,
+          "weighted_f1": 0.5532775613396043
+        },
+        "SVM": {
+          "accuracy": 0.30103359173126615,
+          "macro_f1": 0.2063391993901049,
+          "weighted_f1": 0.23888299499276067
+        },
+        "MLP": {
+          "accuracy": 0.3281653746770026,
+          "macro_f1": 0.19633846797147445,
+          "weighted_f1": 0.272475190019626
+        },
+        "LogisticRegression": {
+          "accuracy": 0.2351421188630491,
+          "macro_f1": 0.16895332339221567,
+          "weighted_f1": 0.19154654044157363
+        }
+      },
+      "3-class": {
+        "XGBoost": {
+          "accuracy": 0.7984496124031008,
+          "macro_f1": 0.7507157588707779,
+          "weighted_f1": 0.792154334532895
+        },
+        "LightGBM": {
+          "accuracy": 0.7932816537467701,
+          "macro_f1": 0.7457474238957728,
+          "weighted_f1": 0.7872491555004169
+        },
+        "RandomForest": {
+          "accuracy": 0.7771317829457365,
+          "macro_f1": 0.7234942461833218,
+          "weighted_f1": 0.7689679583367292
+        },
+        "SVM": {
+          "accuracy": 0.4412144702842377,
+          "macro_f1": 0.3991271413164748,
+          "weighted_f1": 0.4160868823248775
+        },
+        "MLP": {
+          "accuracy": 0.4625322997416021,
+          "macro_f1": 0.45817272333146547,
+          "weighted_f1": 0.4514571648622216
+        },
+        "LogisticRegression": {
+          "accuracy": 0.4166666666666667,
+          "macro_f1": 0.37099351379489476,
+          "weighted_f1": 0.37624073141194914
+        }
+      }
+    },
+    "stock_price_only": {
+      "7-class": {
+        "XGBoost": {
+          "accuracy": 0.5645994832041343,
+          "macro_f1": 0.44250363955103045,
+          "weighted_f1": 0.5521325190691305
+        },
+        "LightGBM": {
+          "accuracy": 0.5568475452196382,
+          "macro_f1": 0.437606828368287,
+          "weighted_f1": 0.5450552715261995
+        },
+        "RandomForest": {
+          "accuracy": 0.5904392764857881,
+          "macro_f1": 0.40747960315850357,
+          "weighted_f1": 0.5606730252986377
+        }
+      },
+      "3-class": {
+        "XGBoost": {
+          "accuracy": 0.7887596899224806,
+          "macro_f1": 0.7512845849802372,
+          "weighted_f1": 0.7887552215787806
+        },
+        "LightGBM": {
+          "accuracy": 0.789405684754522,
+          "macro_f1": 0.7518429365303021,
+          "weighted_f1": 0.7891975488491868
+        },
+        "RandomForest": {
+          "accuracy": 0.7932816537467701,
+          "macro_f1": 0.7460836739269521,
+          "weighted_f1": 0.7858820028215191
+        }
+      }
+    }
+  },
+  "exp7_new_company": {
+    "n_samples": 793,
+    "all_features_no_prev": {
+      "7-class": {
+        "XGBoost": {
+          "accuracy": 0.4451450189155107,
+          "macro_f1": 0.33339798331014153,
+          "weighted_f1": 0.43046007636271555
+        },
+        "LightGBM": {
+          "accuracy": 0.4401008827238335,
+          "macro_f1": 0.3402724808138559,
+          "weighted_f1": 0.4279935802973202
+        },
+        "RandomForest": {
+          "accuracy": 0.4451450189155107,
+          "macro_f1": 0.33171638492794653,
+          "weighted_f1": 0.40923849289734443
+        },
+        "SVM": {
+          "accuracy": 0.41740226986128626,
+          "macro_f1": 0.3069582566864797,
+          "weighted_f1": 0.3937053419528809
+        },
+        "MLP": {
+          "accuracy": 0.44388398486759145,
+          "macro_f1": 0.29552413669427163,
+          "weighted_f1": 0.3985899641074013
+        },
+        "LogisticRegression": {
+          "accuracy": 0.40226986128625475,
+          "macro_f1": 0.26167702028305956,
+          "weighted_f1": 0.34316769832480776
+        }
+      },
+      "3-class": {
+        "XGBoost": {
+          "accuracy": 0.6443883984867591,
+          "macro_f1": 0.6254654654654654,
+          "weighted_f1": 0.6443020574168116
+        },
+        "LightGBM": {
+          "accuracy": 0.6418663303909206,
+          "macro_f1": 0.6282319313041116,
+          "weighted_f1": 0.6414943787444559
+        },
+        "RandomForest": {
+          "accuracy": 0.5977301387137453,
+          "macro_f1": 0.5959591041869524,
+          "weighted_f1": 0.5937693144015873
+        },
+        "SVM": {
+          "accuracy": 0.5775535939470365,
+          "macro_f1": 0.5711764657439936,
+          "weighted_f1": 0.5776018259462464
+        },
+        "MLP": {
+          "accuracy": 0.5901639344262295,
+          "macro_f1": 0.5847641720276093,
+          "weighted_f1": 0.5879361336634119
+        },
+        "LogisticRegression": {
+          "accuracy": 0.592686002522068,
+          "macro_f1": 0.5842765555686733,
+          "weighted_f1": 0.5823555931220769
+        }
+      }
+    },
+    "stock_only_no_prev": {
+      "7-class": {
+        "XGBoost": {
+          "accuracy": 0.4489281210592686,
+          "macro_f1": 0.3548455448956321,
+          "weighted_f1": 0.43292969904598394
+        },
+        "LightGBM": {
+          "accuracy": 0.4401008827238335,
+          "macro_f1": 0.3529924818575021,
+          "weighted_f1": 0.43100984844519724
+        },
+        "RandomForest": {
+          "accuracy": 0.44640605296343,
+          "macro_f1": 0.35326670895664886,
+          "weighted_f1": 0.41230494308993654
+        }
+      },
+      "3-class": {
+        "XGBoost": {
+          "accuracy": 0.6532156368221942,
+          "macro_f1": 0.6398239462684762,
+          "weighted_f1": 0.6532843799074225
+        },
+        "LightGBM": {
+          "accuracy": 0.6443883984867591,
+          "macro_f1": 0.6318607880791239,
+          "weighted_f1": 0.6442585496955269
+        },
+        "RandomForest": {
+          "accuracy": 0.6103404791929382,
+          "macro_f1": 0.6099840255591054,
+          "weighted_f1": 0.60676113678392
+        }
+      }
+    }
+  },
+  "exp8_subcomponents": {
+    "Environment": {
+      "XGBoost": {
+        "accuracy": 0.6257978723404255,
+        "accuracy_std": 0.008180083244271137,
+        "macro_f1": 0.5266902821265429,
+        "macro_f1_std": 0.02351085988671204,
+        "weighted_f1": 0.6119384464327972,
+        "weighted_f1_std": 0.011416747634400455
+      },
+      "LightGBM": {
+        "accuracy": 0.6162234042553191,
+        "accuracy_std": 0.005616678745197601,
+        "macro_f1": 0.5116234839970975,
+        "macro_f1_std": 0.021343377061622093,
+        "weighted_f1": 0.603111491617282,
+        "weighted_f1_std": 0.005402429731290248
+      },
+      "RandomForest": {
+        "accuracy": 0.6242021276595745,
+        "accuracy_std": 0.011911806210935462,
+        "macro_f1": 0.4868180388685669,
+        "macro_f1_std": 0.020348719662569112,
+        "weighted_f1": 0.5949190102190224,
+        "weighted_f1_std": 0.013254034730832417
+      },
+      "SVM": {
+        "accuracy": 0.6047872340425531,
+        "accuracy_std": 0.004860549702791755,
+        "macro_f1": 0.5111460117193593,
+        "macro_f1_std": 0.015871686890272064,
+        "weighted_f1": 0.5913933267511855,
+        "weighted_f1_std": 0.003723077882888429
+      },
+      "MLP": {
+        "accuracy": 0.6021276595744681,
+        "accuracy_std": 0.012848800350192719,
+        "macro_f1": 0.5010326951635676,
+        "macro_f1_std": 0.02481598049538028,
+        "weighted_f1": 0.5883776285644158,
+        "weighted_f1_std": 0.017143961275639233
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5880319148936171,
+        "accuracy_std": 0.006696637400007525,
+        "macro_f1": 0.48062824535671494,
+        "macro_f1_std": 0.019367489759068924,
+        "weighted_f1": 0.5682159215694103,
+        "weighted_f1_std": 0.011139629403879081
+      }
+    },
+    "Social": {
+      "XGBoost": {
+        "accuracy": 0.5579787234042554,
+        "accuracy_std": 0.012660244931289267,
+        "macro_f1": 0.4939800590199364,
+        "macro_f1_std": 0.014679985695546308,
+        "weighted_f1": 0.5471608955221228,
+        "weighted_f1_std": 0.014189116541459369
+      },
+      "LightGBM": {
+        "accuracy": 0.5561170212765958,
+        "accuracy_std": 0.013752854759412658,
+        "macro_f1": 0.4912320562007852,
+        "macro_f1_std": 0.015995774894778655,
+        "weighted_f1": 0.5439153578227196,
+        "weighted_f1_std": 0.013830269762746124
+      },
+      "RandomForest": {
+        "accuracy": 0.5563829787234043,
+        "accuracy_std": 0.022085680310666714,
+        "macro_f1": 0.4619926019364538,
+        "macro_f1_std": 0.025406155970067557,
+        "weighted_f1": 0.5285885688848719,
+        "weighted_f1_std": 0.023871032940990487
+      },
+      "SVM": {
+        "accuracy": 0.5398936170212767,
+        "accuracy_std": 0.010402982561493586,
+        "macro_f1": 0.4711039311823596,
+        "macro_f1_std": 0.013990342636602964,
+        "weighted_f1": 0.5262344856255247,
+        "weighted_f1_std": 0.012248707560512393
+      },
+      "MLP": {
+        "accuracy": 0.547340425531915,
+        "accuracy_std": 0.006600890237229168,
+        "macro_f1": 0.4802408015546396,
+        "macro_f1_std": 0.015145450232721635,
+        "weighted_f1": 0.529897603930294,
+        "weighted_f1_std": 0.011397911146831243
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5558510638297872,
+        "accuracy_std": 0.007934273345838459,
+        "macro_f1": 0.4797743173150362,
+        "macro_f1_std": 0.009063605238948263,
+        "weighted_f1": 0.53821000017606,
+        "weighted_f1_std": 0.008312504577086523
+      }
+    },
+    "Governance": {
+      "XGBoost": {
+        "accuracy": 0.5300531914893616,
+        "accuracy_std": 0.007597264285683885,
+        "macro_f1": 0.4981522841691284,
+        "macro_f1_std": 0.018338709394008716,
+        "weighted_f1": 0.5210002323502826,
+        "weighted_f1_std": 0.007504992792901776
+      },
+      "LightGBM": {
+        "accuracy": 0.5167553191489362,
+        "accuracy_std": 0.011302409234508412,
+        "macro_f1": 0.49953686716593265,
+        "macro_f1_std": 0.015688040204680242,
+        "weighted_f1": 0.5091168945222163,
+        "weighted_f1_std": 0.010834168961133211
+      },
+      "RandomForest": {
+        "accuracy": 0.5348404255319148,
+        "accuracy_std": 0.007006350995914606,
+        "macro_f1": 0.45226692581253813,
+        "macro_f1_std": 0.026991862644308452,
+        "weighted_f1": 0.5073299686972461,
+        "weighted_f1_std": 0.008325983169335714
+      },
+      "SVM": {
+        "accuracy": 0.5010638297872341,
+        "accuracy_std": 0.012400577900930607,
+        "macro_f1": 0.4541111143976352,
+        "macro_f1_std": 0.016283932286650774,
+        "weighted_f1": 0.48711340284340104,
+        "weighted_f1_std": 0.012806753689094988
+      },
+      "MLP": {
+        "accuracy": 0.5234042553191489,
+        "accuracy_std": 0.01482220722669442,
+        "macro_f1": 0.4425328177990407,
+        "macro_f1_std": 0.037753683031430355,
+        "weighted_f1": 0.4967146261587773,
+        "weighted_f1_std": 0.023830684384463546
+      },
+      "LogisticRegression": {
+        "accuracy": 0.4981382978723404,
+        "accuracy_std": 0.010148289376776011,
+        "macro_f1": 0.44108270740415617,
+        "macro_f1_std": 0.02555138013783385,
+        "weighted_f1": 0.47234234730615254,
+        "weighted_f1_std": 0.011180627391405492
+      }
+    }
+  },
+  "exp8_subcomponent_shap": {
+    "Environment": [
+      {
+        "feature": "prev_component",
+        "mean_abs_shap": 1.6195205450057983
+      },
+      {
+        "feature": "trading_days",
+        "mean_abs_shap": 0.31068456172943115
+      },
+      {
+        "feature": "market_cap",
+        "mean_abs_shap": 0.25706934928894043
+      },
+      {
+        "feature": "volatility",
+        "mean_abs_shap": 0.24567446112632751
+      },
+      {
+        "feature": "governance_report",
+        "mean_abs_shap": 0.21099747717380524
+      },
+      {
+        "feature": "avg_daily_amount",
+        "mean_abs_shap": 0.18845734000205994
+      },
+      {
+        "feature": "shares",
+        "mean_abs_shap": 0.18607234954833984
+      },
+      {
+        "feature": "price_return",
+        "mean_abs_shap": 0.18253856897354126
+      },
+      {
+        "feature": "sustainability_report",
+        "mean_abs_shap": 0.15717625617980957
+      },
+      {
+        "feature": "price_range",
+        "mean_abs_shap": 0.15630169212818146
+      }
+    ],
+    "Social": [
+      {
+        "feature": "prev_component",
+        "mean_abs_shap": 1.6155445575714111
+      },
+      {
+        "feature": "trading_days",
+        "mean_abs_shap": 0.22737303376197815
+      },
+      {
+        "feature": "avg_daily_amount",
+        "mean_abs_shap": 0.2257835566997528
+      },
+      {
+        "feature": "market_cap",
+        "mean_abs_shap": 0.2216833531856537
+      },
+      {
+        "feature": "price_return",
+        "mean_abs_shap": 0.19036777317523956
+      },
+      {
+        "feature": "volatility",
+        "mean_abs_shap": 0.1754246950149536
+      },
+      {
+        "feature": "price_range",
+        "mean_abs_shap": 0.16568823158740997
+      },
+      {
+        "feature": "shares",
+        "mean_abs_shap": 0.1619803011417389
+      },
+      {
+        "feature": "governance_report",
+        "mean_abs_shap": 0.15718376636505127
+      },
+      {
+        "feature": "sustainability_report",
+        "mean_abs_shap": 0.15468686819076538
+      }
+    ],
+    "Governance": [
+      {
+        "feature": "prev_component",
+        "mean_abs_shap": 1.3949344158172607
+      },
+      {
+        "feature": "trading_days",
+        "mean_abs_shap": 0.42999935150146484
+      },
+      {
+        "feature": "market_cap",
+        "mean_abs_shap": 0.287372350692749
+      },
+      {
+        "feature": "shares",
+        "mean_abs_shap": 0.1937401443719864
+      },
+      {
+        "feature": "price_return",
+        "mean_abs_shap": 0.17978990077972412
+      },
+      {
+        "feature": "price_range",
+        "mean_abs_shap": 0.17216558754444122
+      },
+      {
+        "feature": "avg_daily_amount",
+        "mean_abs_shap": 0.15891021490097046
+      },
+      {
+        "feature": "min_price",
+        "mean_abs_shap": 0.15845410525798798
+      },
+      {
+        "feature": "volatility",
+        "mean_abs_shap": 0.1488058865070343
+      },
+      {
+        "feature": "avg_volume",
+        "mean_abs_shap": 0.1405792087316513
+      }
+    ]
+  },
+  "exp9_shap": {
+    "top_20_features_7class": [
+      {
+        "feature": "prev_esg",
+        "mean_abs_shap": 1.6882083415985107
+      },
+      {
+        "feature": "trading_days",
+        "mean_abs_shap": 0.32302674651145935
+      },
+      {
+        "feature": "market_cap",
+        "mean_abs_shap": 0.2683989405632019
+      },
+      {
+        "feature": "price_return",
+        "mean_abs_shap": 0.19839859008789062
+      },
+      {
+        "feature": "sustainability_report",
+        "mean_abs_shap": 0.19615960121154785
+      },
+      {
+        "feature": "avg_daily_amount",
+        "mean_abs_shap": 0.18049977719783783
+      },
+      {
+        "feature": "volatility",
+        "mean_abs_shap": 0.17854738235473633
+      },
+      {
+        "feature": "shares",
+        "mean_abs_shap": 0.16265055537223816
+      },
+      {
+        "feature": "price_range",
+        "mean_abs_shap": 0.15239232778549194
+      },
+      {
+        "feature": "min_price",
+        "mean_abs_shap": 0.14287294447422028
+      },
+      {
+        "feature": "avg_volume",
+        "mean_abs_shap": 0.14071832597255707
+      },
+      {
+        "feature": "max_price",
+        "mean_abs_shap": 0.11898337304592133
+      },
+      {
+        "feature": "price_std",
+        "mean_abs_shap": 0.11487425863742828
+      },
+      {
+        "feature": "governance_report",
+        "mean_abs_shap": 0.11230775713920593
+      },
+      {
+        "feature": "revenue",
+        "mean_abs_shap": 0.10870925337076187
+      },
+      {
+        "feature": "avg_close",
+        "mean_abs_shap": 0.10713575780391693
+      },
+      {
+        "feature": "log_market_cap",
+        "mean_abs_shap": 0.07266400754451752
+      },
+      {
+        "feature": "operating_income",
+        "mean_abs_shap": 0.06466294080018997
+      },
+      {
+        "feature": "bps",
+        "mean_abs_shap": 0.05680791661143303
+      },
+      {
+        "feature": "quick_ratio",
+        "mean_abs_shap": 0.056646522134542465
+      }
+    ],
+    "top_20_features_3class": [
+      {
+        "feature": "prev_esg",
+        "mean_abs_shap": 1.6354975700378418
+      },
+      {
+        "feature": "trading_days",
+        "mean_abs_shap": 0.3052503764629364
+      },
+      {
+        "feature": "market_cap",
+        "mean_abs_shap": 0.19161255657672882
+      },
+      {
+        "feature": "volatility",
+        "mean_abs_shap": 0.18739573657512665
+      },
+      {
+        "feature": "avg_daily_amount",
+        "mean_abs_shap": 0.18613587319850922
+      },
+      {
+        "feature": "sustainability_report",
+        "mean_abs_shap": 0.18216538429260254
+      },
+      {
+        "feature": "governance_report",
+        "mean_abs_shap": 0.14954154193401337
+      },
+      {
+        "feature": "shares",
+        "mean_abs_shap": 0.13388657569885254
+      },
+      {
+        "feature": "price_return",
+        "mean_abs_shap": 0.1331859529018402
+      },
+      {
+        "feature": "price_range",
+        "mean_abs_shap": 0.1291491836309433
+      },
+      {
+        "feature": "avg_volume",
+        "mean_abs_shap": 0.1241152286529541
+      },
+      {
+        "feature": "revenue",
+        "mean_abs_shap": 0.11844952404499054
+      },
+      {
+        "feature": "min_price",
+        "mean_abs_shap": 0.1160624697804451
+      },
+      {
+        "feature": "price_std",
+        "mean_abs_shap": 0.11266888678073883
+      },
+      {
+        "feature": "avg_close",
+        "mean_abs_shap": 0.111349917948246
+      },
+      {
+        "feature": "max_price",
+        "mean_abs_shap": 0.09665685147047043
+      },
+      {
+        "feature": "log_market_cap",
+        "mean_abs_shap": 0.06648135930299759
+      },
+      {
+        "feature": "sector_제조",
+        "mean_abs_shap": 0.053803663700819016
+      },
+      {
+        "feature": "operating_income",
+        "mean_abs_shap": 0.04720696806907654
+      },
+      {
+        "feature": "quick_ratio",
+        "mean_abs_shap": 0.04660630598664284
+      }
+    ]
+  },
+  "confusion_matrix_7class": [
+    [
+      621,
+      227,
+      8,
+      5,
+      1,
+      0
+    ],
+    [
+      234,
+      561,
+      84,
+      52,
+      12,
+      0
+    ],
+    [
+      23,
+      155,
+      119,
+      102,
+      45,
+      0
+    ],
+    [
+      10,
+      80,
+      72,
+      265,
+      201,
+      1
+    ],
+    [
+      0,
+      6,
+      22,
+      139,
+      634,
+      9
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      56,
+      16
+    ]
+  ],
+  "confusion_matrix_3class": [
+    [
+      1624,
+      172,
+      9
+    ],
+    [
+      211,
+      662,
+      200
+    ],
+    [
+      4,
+      188,
+      690
+    ]
+  ],
+  "confusion_matrix_labels_7": [
+    "D",
+    "C",
+    "B",
+    "B+",
+    "A",
+    "A+"
+  ],
+  "confusion_matrix_labels_3": [
+    "Low",
+    "Medium",
+    "High"
+  ]
+}

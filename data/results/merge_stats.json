@@ -1,0 +1,30 @@
+{
+  "total_rows": 4553,
+  "total_companies": 793,
+  "rows_with_prev_esg": 3760,
+  "rows_without_prev_esg": 793,
+  "years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "naver_features": [
+    "revenue",
+    "operating_income",
+    "net_income",
+    "operating_margin",
+    "net_margin",
+    "roe",
+    "debt_ratio",
+    "quick_ratio",
+    "eps",
+    "per",
+    "bps",
+    "pbr"
+  ],
+  "naver_features_count": 12,
+  "total_features_before_encoding": 28
+}

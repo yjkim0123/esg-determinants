@@ -1,0 +1,11 @@
+Model: XGBoost (All Features)
+
+              precision    recall  f1-score   support
+
+         Low       0.88      0.90      0.89      1805
+      Medium       0.65      0.62      0.63      1073
+        High       0.77      0.78      0.77       882
+
+    accuracy                           0.79      3760
+   macro avg       0.77      0.77      0.77      3760
+weighted avg       0.79      0.79      0.79      3760

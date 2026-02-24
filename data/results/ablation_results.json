@@ -1,0 +1,50 @@
+{
+  "ablation": {
+    "3class_with": {
+      "accuracy": 0.796,
+      "accuracy_std": 0.009,
+      "macro_f1": 0.7721,
+      "macro_f1_std": 0.0079,
+      "weighted_f1": 0.7945,
+      "weighted_f1_std": 0.0089
+    },
+    "3class_without": {
+      "accuracy": 0.7202,
+      "accuracy_std": 0.0116,
+      "macro_f1": 0.6887,
+      "macro_f1_std": 0.0123,
+      "weighted_f1": 0.7141,
+      "weighted_f1_std": 0.0109
+    },
+    "7class_with": {
+      "accuracy": 0.5848,
+      "accuracy_std": 0.0222,
+      "macro_f1": 0.5152,
+      "macro_f1_std": 0.0304,
+      "weighted_f1": 0.5755,
+      "weighted_f1_std": 0.0229
+    },
+    "7class_without": {
+      "accuracy": 0.5077,
+      "accuracy_std": 0.0222,
+      "macro_f1": 0.4025,
+      "macro_f1_std": 0.0317,
+      "weighted_f1": 0.4882,
+      "weighted_f1_std": 0.0246
+    }
+  },
+  "new_company": {
+    "3class": {
+      "accuracy": 0.6406,
+      "macro_f1": 0.6268,
+      "weighted_f1": 0.6407,
+      "n_samples": 793
+    },
+    "7class": {
+      "accuracy": 0.4515,
+      "macro_f1": 0.3503,
+      "weighted_f1": 0.4333,
+      "n_samples": 793
+    }
+  }
+}

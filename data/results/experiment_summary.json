@@ -1,0 +1,266 @@
+{
+  "dataset": {
+    "total_samples": 3760,
+    "features": 29,
+    "feature_names": [
+      "avg_close",
+      "avg_volume",
+      "price_std",
+      "price_return",
+      "volatility",
+      "max_price",
+      "min_price",
+      "price_range",
+      "trading_days",
+      "avg_daily_amount",
+      "market_cap",
+      "shares",
+      "log_market_cap",
+      "sustainability_report",
+      "governance_report",
+      "prev_esg",
+      "sector_IT",
+      "sector_Other",
+      "sector_건설",
+      "sector_금융",
+      "sector_기계",
+      "sector_미디어",
+      "sector_서비스",
+      "sector_에너지",
+      "sector_운송",
+      "sector_유통",
+      "sector_자동차",
+      "sector_제조",
+      "sector_철강"
+    ],
+    "years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "companies": 779
+  },
+  "cv_results_7class": {
+    "XGBoost": {
+      "accuracy": 0.5853723404255319,
+      "accuracy_std": 0.0214652540148735,
+      "macro_f1": 0.5078836058582279,
+      "macro_f1_std": 0.03252057155849951,
+      "weighted_f1": 0.5746339083607094,
+      "weighted_f1_std": 0.022356347771290773
+    },
+    "LightGBM": {
+      "accuracy": 0.5784574468085106,
+      "accuracy_std": 0.022425748918971044,
+      "macro_f1": 0.5030082911620821,
+      "macro_f1_std": 0.04017984691780491,
+      "weighted_f1": 0.5682428167877388,
+      "weighted_f1_std": 0.024576425647469827
+    },
+    "RandomForest": {
+      "accuracy": 0.5898936170212765,
+      "accuracy_std": 0.01672785658884724,
+      "macro_f1": 0.4699659668451817,
+      "macro_f1_std": 0.010394217689085439,
+      "weighted_f1": 0.5692103844068832,
+      "weighted_f1_std": 0.016392410815911126
+    },
+    "SVM": {
+      "accuracy": 0.5795212765957447,
+      "accuracy_std": 0.014058058815321812,
+      "macro_f1": 0.5095671580703167,
+      "macro_f1_std": 0.020185396066201493,
+      "weighted_f1": 0.5711938732618325,
+      "weighted_f1_std": 0.014147018997275305
+    },
+    "MLP": {
+      "accuracy": 0.5757978723404256,
+      "accuracy_std": 0.021293211597072433,
+      "macro_f1": 0.4629714945886799,
+      "macro_f1_std": 0.03393423159235357,
+      "weighted_f1": 0.5610439466917081,
+      "weighted_f1_std": 0.022861461246643802
+    },
+    "LogisticRegression": {
+      "accuracy": 0.5678191489361701,
+      "accuracy_std": 0.022124079088388763,
+      "macro_f1": 0.45346680206756645,
+      "macro_f1_std": 0.032164489018560116,
+      "weighted_f1": 0.5474805644436886,
+      "weighted_f1_std": 0.022336520443292793
+    }
+  },
+  "cv_results_3class": {
+    "XGBoost": {
+      "accuracy": 0.7946808510638297,
+      "accuracy_std": 0.0053588940637260074,
+      "macro_f1": 0.7698168259071189,
+      "macro_f1_std": 0.00521306223226568,
+      "weighted_f1": 0.7927909049436582,
+      "weighted_f1_std": 0.005751532934312883
+    },
+    "LightGBM": {
+      "accuracy": 0.7933510638297874,
+      "accuracy_std": 0.013783679276436126,
+      "macro_f1": 0.7689588009128583,
+      "macro_f1_std": 0.013720018519448035,
+      "weighted_f1": 0.7923046269934241,
+      "weighted_f1_std": 0.013366868282746146
+    },
+    "RandomForest": {
+      "accuracy": 0.785904255319149,
+      "accuracy_std": 0.011408303505067672,
+      "macro_f1": 0.7590379048777837,
+      "macro_f1_std": 0.010295365301685245,
+      "weighted_f1": 0.7828695681991305,
+      "weighted_f1_std": 0.010254753047179077
+    },
+    "SVM": {
+      "accuracy": 0.7805851063829787,
+      "accuracy_std": 0.014247973655296686,
+      "macro_f1": 0.7562673529805928,
+      "macro_f1_std": 0.015047004331824902,
+      "weighted_f1": 0.7780243001689243,
+      "weighted_f1_std": 0.015164371638025434
+    },
+    "MLP": {
+      "accuracy": 0.7808510638297872,
+      "accuracy_std": 0.015147905176487368,
+      "macro_f1": 0.7557359043980687,
+      "macro_f1_std": 0.017758416328771995,
+      "weighted_f1": 0.7782221721425928,
+      "weighted_f1_std": 0.016997093210563557
+    },
+    "LogisticRegression": {
+      "accuracy": 0.7776595744680852,
+      "accuracy_std": 0.019478546195319763,
+      "macro_f1": 0.75090164879233,
+      "macro_f1_std": 0.022229670741291997,
+      "weighted_f1": 0.773566880775246,
+      "weighted_f1_std": 0.021050900144811736
+    }
+  },
+  "best_model_7class": "XGBoost",
+  "best_model_3class": "XGBoost",
+  "temporal_results": {
+    "7-class": {
+      "XGBoost": {
+        "accuracy": 0.5697674418604651,
+        "macro_f1": 0.43288759703926855,
+        "weighted_f1": 0.5562735347136749
+      },
+      "LightGBM": {
+        "accuracy": 0.5542635658914729,
+        "macro_f1": 0.4354460498798633,
+        "weighted_f1": 0.5444018795630384
+      },
+      "RandomForest": {
+        "accuracy": 0.5910852713178295,
+        "macro_f1": 0.42996753828928,
+        "weighted_f1": 0.564839885545657
+      },
+      "SVM": {
+        "accuracy": 0.34431524547803616,
+        "macro_f1": 0.24580929288968645,
+        "weighted_f1": 0.2948263219642768
+      },
+      "MLP": {
+        "accuracy": 0.3236434108527132,
+        "macro_f1": 0.18686878115846253,
+        "weighted_f1": 0.2640367252531944
+      },
+      "LogisticRegression": {
+        "accuracy": 0.5258397932816538,
+        "macro_f1": 0.3674736308705881,
+        "weighted_f1": 0.4633620420979269
+      }
+    },
+    "3-class": {
+      "XGBoost": {
+        "accuracy": 0.7945736434108527,
+        "macro_f1": 0.7561247402400681,
+        "weighted_f1": 0.7933883160088481
+      },
+      "LightGBM": {
+        "accuracy": 0.7835917312661499,
+        "macro_f1": 0.7461245008195961,
+        "weighted_f1": 0.7847014601230929
+      },
+      "RandomForest": {
+        "accuracy": 0.7971576227390181,
+        "macro_f1": 0.755811425757894,
+        "weighted_f1": 0.7931770643984855
+      },
+      "SVM": {
+        "accuracy": 0.4069767441860465,
+        "macro_f1": 0.3692604869980096,
+        "weighted_f1": 0.3628714739147419
+      },
+      "MLP": {
+        "accuracy": 0.6873385012919897,
+        "macro_f1": 0.6628142427026809,
+        "weighted_f1": 0.6933251798058708
+      },
+      "LogisticRegression": {
+        "accuracy": 0.7700258397932817,
+        "macro_f1": 0.695914237359642,
+        "weighted_f1": 0.7415121530015106
+      }
+    }
+  },
+  "subcomponent_results": {
+    "Environment": {
+      "XGBoost": {
+        "accuracy": 0.6252659574468085,
+        "macro_f1": 0.5270989673438473,
+        "weighted_f1": 0.6119318835615094
+      },
+      "LightGBM": {
+        "accuracy": 0.6170212765957446,
+        "macro_f1": 0.5119570890042503,
+        "weighted_f1": 0.60397800305059
+      },
+      "RandomForest": {
+        "accuracy": 0.6276595744680851,
+        "macro_f1": 0.49797837261788336,
+        "weighted_f1": 0.6006124061602106
+      }
+    },
+    "Social": {
+      "XGBoost": {
+        "accuracy": 0.560372340425532,
+        "macro_f1": 0.49875756469159127,
+        "weighted_f1": 0.5501492565227755
+      },
+      "LightGBM": {
+        "accuracy": 0.5502659574468085,
+        "macro_f1": 0.48981398560077744,
+        "weighted_f1": 0.5402466289673962
+      },
+      "RandomForest": {
+        "accuracy": 0.5742021276595745,
+        "macro_f1": 0.4879008794013074,
+        "weighted_f1": 0.5511510315086997
+      }
+    },
+    "Governance": {
+      "XGBoost": {
+        "accuracy": 0.5417553191489362,
+        "macro_f1": 0.514288685923147,
+        "weighted_f1": 0.5326003536172784
+      },
+      "LightGBM": {
+        "accuracy": 0.5242021276595745,
+        "macro_f1": 0.5119514769742013,
+        "weighted_f1": 0.5184705074324427
+      },
+      "RandomForest": {
+        "accuracy": 0.5436170212765957,
+        "macro_f1": 0.47740941272067394,
+        "weighted_f1": 0.5214978853025573
+      }
+    }
+  }
+}
