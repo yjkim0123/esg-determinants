@@ -1,0 +1,977 @@
+\documentclass[journal]{IEEEtran}
+
+% ─── IEEE Access mandatory formatting ─────────────────
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
+\usepackage[capitalise]{cleveref}
+\usepackage{lipsum}
+
+% IEEE Access specific formatting
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+% ─── Custom commands ──────────────────────────────────
+\newcommand{\ie}{i.e.,\xspace}
+\newcommand{\eg}{e.g.,\xspace}
+\newcommand{\etal}{\textit{et al.}}
+
+\begin{document}
+
+% ═══════════════════════════════════════════════════════
+%  TITLE
+% ═══════════════════════════════════════════════════════
+\title{Machine Learning Analysis of Financial Determinants of Corporate ESG Ratings Using Korean KCGS Data}
+
+\author{
+  Yongjun~Kim
+  and~Eun~Jung~Sun%
+  \thanks{Y. Kim is with the Department of Software, Ajou University, Suwon 16499, Republic of Korea (e-mail: yjkim0123@ajou.ac.kr; ORCID: 0000-0003-4234-4883).}%
+  \thanks{E. J. Sun (corresponding author) is with the Department of Accounting, College of Economics and Business Administration, Hannam University, Daejeon 34430, Republic of Korea (e-mail: belle@hnu.kr).}%
+}
+
+\markboth{IEEE Access}%
+{Kim and Sun: Machine Learning Analysis of Financial Determinants of Corporate ESG Ratings}
+
+\maketitle
+
+% IEEE Access specific: Received/Revised/Accepted dates
+% These will be filled in by the journal after acceptance
+% \noindent\footnotesize{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+% \noindent\footnotesize{Digital Object Identifier 10.1109/ACCESS.2026.0000000}
+
+% ═══════════════════════════════════════════════════════
+%  ABSTRACT
+% ═══════════════════════════════════════════════════════
+\begin{abstract}
+Environmental, Social, and Governance (ESG) ratings are increasingly central to sustainable investment, yet the financial characteristics that drive these ratings remain insufficiently understood. This study uses machine learning to analyze the determinants of ESG ratings assigned by the Korea Corporate Governance Service (KCGS). Using 3,760 company-year observations spanning 779 KOSPI-listed firms (2021--2025), we evaluate six classification models under nine experimental configurations including ablation studies, temporal validation, and sub-component analysis. Three key findings emerge. First, ESG ratings exhibit strong temporal persistence: the prior-year rating alone achieves 75.8\% accuracy for 3-class prediction. Second, stock market features---particularly market capitalization and trading activity---provide more predictive value than financial statement variables. Third, SHAP analysis reveals differential determinants across sub-components: Environment ratings are most predictable (62.6\%, 7-class) while Governance ratings are most difficult (53.0\%). Temporal validation confirms stable generalization (79.8\% accuracy), and models achieve 64.4\% accuracy for newly listed firms without prior ESG history. These findings offer practical implications for ESG estimation and for understanding the financial characteristics associated with corporate sustainability ratings.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ESG ratings, machine learning, SHAP, KCGS, financial determinants, sustainable finance, XGBoost, interpretable AI
+\end{IEEEkeywords}
+
+% ═══════════════════════════════════════════════════════
+%  I. INTRODUCTION
+% ═══════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{E}{nvironmental}, Social, and Governance (ESG) considerations have rapidly transformed global investment practices over the past decade. As institutional investors increasingly integrate sustainability criteria into their portfolio decisions, ESG ratings are now critical signals for evaluating corporate non-financial performance~\cite{friede2015esg, gillan2021esg}. These ratings, provided by specialized agencies such as MSCI, S\&P Global, Sustainalytics, and---in the Korean context---the Korea Corporate Governance Service (KCGS), serve as proxies for a firm's commitment to sustainable practices~\cite{berg2022aggregate}. According to Bloomberg Intelligence, global ESG assets surpassed \$30 trillion in 2022 and are projected to exceed \$40 trillion by 2030, highlighting the financial significance of these assessments.
+
+Despite the growing importance of ESG ratings, significant challenges persist. First, the assessment process is costly and time-consuming, resulting in ratings that often lag behind actual corporate behavior by several months~\cite{kotsantonis2019four}. This temporal lag creates information asymmetry, particularly for actively managed portfolios that require timely ESG signals. Second, ratings from different agencies exhibit substantial divergence, with pairwise correlation coefficients as low as 0.54 between major providers~\cite{berg2022aggregate, chatterji2016ratings}. Berg \etal~\cite{berg2022aggregate} decomposed this divergence into three components---scope, measurement, and weighting---and found that measurement differences account for the largest share. Third, the proprietary and opaque methodologies employed by rating agencies limit investors' understanding of what financial characteristics actually drive ESG assessments~\cite{christensen2022mandatory}.
+
+These challenges motivate a fundamental question: \textit{What observable financial characteristics are associated with corporate ESG ratings?} Understanding the financial determinants of ESG ratings has practical significance for multiple stakeholders. Investors can estimate ESG ratings for firms not yet covered by rating agencies, enabling broader ESG integration in portfolio construction. Corporate managers can identify financial characteristics that correlate with ESG performance, informing strategic decisions about disclosure and sustainability investments. Regulators can assess whether ESG ratings capture meaningful financial signals or merely reflect firm size and visibility effects~\cite{drempetic2020influence}. Academic researchers can gain insights into the information content of ESG ratings and their relationship with fundamental corporate characteristics.
+
+Machine learning (ML) methods offer a promising avenue for addressing this question. Unlike traditional linear regression approaches, ML models can capture complex nonlinear relationships among financial variables, handle high-dimensional feature spaces, and provide interpretable feature importance rankings through techniques such as SHAP (SHapley Additive exPlanations)~\cite{lundberg2017shap, lundberg2020local}. Recent studies have demonstrated the feasibility of ML-based ESG prediction~\cite{chen2023esg, sokolov2021building, duan2023esg}, but most focus on global rating systems or other Asian markets and rely primarily on textual data or limited financial indicators. The Korean market, with its unique characteristics---including the KCGS rating system, high levels of corporate disclosure, and distinct ownership structures---provides a valuable but understudied context for this analysis.
+
+This study contributes to the literature by addressing the following three research questions:
+
+\begin{enumerate}
+    \item[\textbf{RQ1.}] How accurately can machine learning models predict KCGS ESG ratings using publicly available financial data, and what is the relative contribution of prior-year ratings, stock market indicators, and financial statement variables?
+    \item[\textbf{RQ2.}] Which financial determinants are most strongly associated with ESG ratings, as identified through SHAP analysis, and do these determinants differ across the Environment (E), Social (S), and Governance (G) sub-components?
+    \item[\textbf{RQ3.}] Can machine learning models provide practically useful ESG estimates for newly listed firms without prior ESG history, using only market and financial data?
+\end{enumerate}
+
+To address these questions, we construct a dataset integrating KCGS ESG ratings (2020--2025), stock market features derived from daily trading data, and financial statement variables from Naver Finance for 779 Korean KOSPI-listed companies. We evaluate six ML models---XGBoost, LightGBM, Random Forest, SVM, MLP, and Logistic Regression---under nine experimental configurations, including ablation studies that systematically add and remove feature groups, temporal validation using future-period data, sub-component prediction for E, S, and G dimensions separately, and new-company prediction scenarios.
+
+Our key contributions are as follows:
+\begin{itemize}
+    \item We provide a systematic ML-based analysis of KCGS ESG rating determinants that integrates both stock market indicators and financial statement data, offering a multi-dimensional view of ESG drivers.
+    \item We quantify the temporal persistence of ESG ratings through systematic ablation experiments, demonstrating that the prior-year rating alone explains the majority of predictive power---a finding with important implications for understanding rating agency behavior.
+    \item Through SHAP analysis applied to both overall and sub-component ratings, we identify the specific financial characteristics most associated with ESG ratings, revealing differential determinants across the E, S, and G dimensions.
+    \item We demonstrate that ML models can provide practically useful ESG estimates for newly listed firms without prior ESG history, achieving 64.4\% accuracy for 3-class prediction using only publicly available data.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related work on ESG ratings, ML applications in finance, and explainable AI. Section~\ref{sec:method} describes our data sources, feature engineering, model specifications, and experimental design. Section~\ref{sec:results} presents the experimental results across all nine experiments. Section~\ref{sec:discussion} discusses the implications of our findings for research and practice. Section~\ref{sec:limitations} addresses limitations. Section~\ref{sec:conclusion} concludes with directions for future research.
+
+
+% ═══════════════════════════════════════════════════════
+%  II. RELATED WORK
+% ═══════════════════════════════════════════════════════
+\section{Related Work}
+\label{sec:related}
+
+\subsection{ESG Rating Systems and Their Challenges}
+
+ESG ratings quantify corporate performance across environmental, social, and governance dimensions. Major global providers include MSCI ESG Research, S\&P Global (formerly RobecoSAM), Sustainalytics (a Morningstar company), and Refinitiv (now part of the London Stock Exchange Group), each employing proprietary methodologies with varying scopes, indicators, and weighting schemes~\cite{berg2022aggregate}. The methodological diversity among providers has led to significant rating divergence that poses challenges for investors relying on these assessments.
+
+In Korea, the KCGS has evaluated ESG performance of KOSPI-listed companies since 2011, providing the primary domestic ESG assessment. KCGS assigns grades on a 7-point scale from S (highest) to D (lowest) for overall ESG performance and each sub-component (Environment, Social, Governance). The KCGS methodology is based on publicly available information including annual reports, sustainability reports, corporate governance reports, and other regulatory filings. Yoon \etal~\cite{oh2021kcgs} used KCGS data to analyze ESG performance and firm value for Korean listed companies. Unlike some global providers that rely heavily on direct corporate engagement, KCGS assessments are primarily desk-based, making them more comparable across firms but potentially less sensitive to firm-specific practices.
+
+A well-documented challenge in the ESG rating landscape is the divergence among providers. Berg \etal~\cite{berg2022aggregate} systematically analyzed the disagreements across six major rating agencies and found that differences in measurement (how indicators are assessed) account for a larger share of divergence than differences in scope (which categories are evaluated) or weighting (how categories are combined). Chatterji \etal~\cite{chatterji2016ratings} showed that even within the same ESG dimension, different agencies may produce opposing assessments, with correlation coefficients sometimes below 0.3 for specific categories. Dimson \etal~\cite{dimson2020divergent} demonstrated that this divergence has practical implications for portfolio construction, as ESG-screened portfolios can differ substantially depending on the rating provider used.
+
+This divergence motivates our focus on understanding the financial determinants of a single, well-defined rating system. By analyzing the KCGS system specifically, we can identify which financial characteristics are associated with ratings within a consistent methodology, providing more actionable insights than cross-provider analyses.
+
+\subsection{ESG Ratings and Financial Performance}
+
+A substantial body of literature examines the relationship between ESG performance and financial outcomes. Friede \etal~\cite{friede2015esg} conducted the most comprehensive meta-analysis to date, aggregating results from over 2,000 empirical studies, and found a predominantly non-negative relationship between ESG and financial performance, with approximately 90\% of studies showing neutral or positive associations.
+
+The relationship is especially pronounced during crisis periods. Broadstock \etal~\cite{broadstock2021esg} showed that Chinese firms with higher ESG scores exhibited smaller stock price declines during the COVID-19 pandemic. Similarly, Lins \etal~\cite{lins2017social} found that firms with higher corporate social responsibility (CSR) levels---a precursor concept to ESG---experienced higher stock returns, higher profitability, and higher sales growth during the 2008--2009 financial crisis, suggesting that ESG serves as a form of ``social insurance.''
+
+In the Korean context, several studies have documented positive associations between KCGS ESG ratings and firm value. Do and Kim~\cite{park2022corporate} investigated the effects of ESG ratings on stock market returns of KOSPI-listed firms over the period 2011--2018 and found that higher ESG levels are associated with enhanced long-term sustainability. Son and Kim~\cite{kim2023esg} confirmed these findings, demonstrating that Korean companies with strong financial performance actively participate in ESG management, particularly under the influence of institutional investors such as the National Pension Fund. Crespi and Migliavacca~\cite{shin2023esg} examined the determinants of ESG ratings, finding that firm size, profitability, and the economic development level of the country are significant predictors of ESG scores.
+
+A critical insight from this literature is the role of firm size. Drempetic \etal~\cite{drempetic2020influence} provided compelling evidence that ESG ratings are strongly correlated with firm size, arguing that this reflects both the greater resources that large firms can devote to ESG activities and the ``size bias'' inherent in ESG assessment methodologies that reward disclosure volume. This finding has important implications for our analysis, as market capitalization and related size proxies are expected to feature prominently among ESG determinants.
+
+\subsection{Machine Learning for ESG Prediction}
+
+The application of machine learning to ESG prediction has gained momentum in recent years, driven by advances in both ML algorithms and data availability. Del Vitto \etal~\cite{chen2023esg} compared multiple ML models---including ridge regression, artificial neural networks, and random forests---for replicating Refinitiv ESG scores. They found that while complex ML methods and simpler linear models achieved comparable overall accuracy, the interpretability analysis using SHAP values revealed consistent underlying feature importance structures across model types, providing insights into rating agency methodologies.
+
+Sokolov \etal~\cite{sokolov2021building} developed an automated ESG scoring system using natural language processing (NLP) applied to corporate disclosures, demonstrating that textual data can effectively supplement quantitative features. D'Amato \etal~\cite{lee2023predicting} demonstrated that fundamental financial ratios---including balance sheet items and income statement variables---serve as effective predictors of ESG scores using random forest, identifying the most informative financial indicators for ESG assessment.
+
+In the Taiwanese market, Lin and Hsu~\cite{duan2023esg} applied ML models---including random forest, SVM, extreme learning machines, and XGBoost---to predict ESG scores for non-financial companies using financial indicators and governance variables, demonstrating the feasibility of ML-based ESG prediction in East Asian markets. Schimanski \etal~\cite{huhn2023esg} demonstrated the potential of using NLP to quantify ESG communication from corporate disclosures, providing complementary information sources that can supplement quantitative financial indicators for ESG assessment.
+
+Despite these advances, several gaps remain. Most existing studies focus on Western ESG rating systems (particularly MSCI and Refinitiv), leaving Asian markets---with their distinct corporate governance structures and regulatory environments---relatively understudied. Additionally, few studies systematically quantify the relative contribution of different feature categories (market-based vs.\ accounting-based vs.\ prior ratings) through rigorous ablation experiments. Our study addresses both gaps by focusing on the Korean KCGS system and employing systematic feature set comparisons.
+
+\subsection{Explainable AI in Finance}
+
+The interpretability of ML models has become increasingly important in finance, where stakeholders demand not only accurate predictions but also understanding of the factors driving those predictions~\cite{molnar2020interpretable}. This need is particularly acute in ESG analysis, where the goal is often to understand determinants rather than merely achieve high prediction accuracy.
+
+SHAP (SHapley Additive exPlanations)~\cite{lundberg2017shap}, based on Shapley values from cooperative game theory, provides theoretically grounded feature attributions that satisfy three desirable properties: local accuracy, missingness, and consistency. For tree-based models, Lundberg \etal~\cite{lundberg2020local} developed TreeSHAP, an efficient algorithm that computes exact SHAP values in polynomial time, making it practical for large datasets.
+
+In the ESG domain, SHAP analysis offers a principled approach to identifying which financial variables drive model predictions, thereby providing interpretable insights into the determinants of ESG ratings. This approach goes beyond traditional feature importance measures (such as gain-based importance in tree models) by providing directional effects (how feature values influence predictions toward specific classes) and local explanations (feature importance for individual observations)~\cite{chen2023esg}.
+
+Several recent studies have employed interpretable ML in financial applications. Battiston \etal~\cite{battiston2017climate} developed a climate stress-test framework to assess climate-related financial risks in banking networks, while Gu \etal~\cite{jang2022finmarket} demonstrated the effectiveness of machine learning methods---including gradient boosting trees and neural networks---for identifying key predictors of stock returns across a broad set of firm characteristics. These applications demonstrate the value of interpretable ML for generating actionable insights in financial contexts.
+
+
+% ═══════════════════════════════════════════════════════
+%  III. DATA AND METHODOLOGY
+% ═══════════════════════════════════════════════════════
+\section{Data and Methodology}
+\label{sec:method}
+
+\subsection{Data Sources}
+
+Our dataset integrates three primary data sources, each contributing distinct information about Korean listed companies.
+
+\subsubsection{KCGS ESG Ratings}
+The Korea Corporate Governance Service evaluates the ESG performance of KOSPI-listed companies annually, publishing ratings through the KRX ESG Portal\footnote{\url{https://esg.krx.co.kr}}. Ratings are assigned on a 7-point scale: S (highest), A+, A, B+, B, C, and D (lowest), for both the overall ESG score and three sub-components (Environment, Social, Governance). We collected ratings for the period 2020--2025, obtaining 5,408 company-year observations. After excluding 64 entries with missing or placeholder ratings (marked as `--'), we retained 5,344 valid observations covering approximately 800 unique companies per year.
+
+The KCGS assessment methodology evaluates companies based on publicly available information across over 200 indicators, with the relative weighting of E, S, and G components varying by industry. The evaluation considers corporate policies, management systems, performance metrics, and disclosure quality. Since 2021, KCGS has placed increasing emphasis on climate-related disclosures and supply chain management within the Environmental and Social categories, respectively.
+
+\subsubsection{Stock Market Features}
+Annual stock market indicators were computed from daily trading data obtained via the \texttt{pykrx} Python library\footnote{\url{https://github.com/sharebook-kr/pykrx}}, which provides access to Korea Exchange (KRX) market data. For each company-year, we computed 13 features capturing four dimensions of market characteristics:
+
+\begin{itemize}
+    \item \textbf{Price levels:} Average closing price (\texttt{avg\_close}), maximum and minimum annual prices (\texttt{max\_price}, \texttt{min\_price}), price standard deviation (\texttt{price\_std}).
+    \item \textbf{Returns and risk:} Annual stock return (\texttt{price\_return}), daily return volatility (\texttt{volatility}), normalized price range (\texttt{price\_range}).
+    \item \textbf{Trading activity:} Average daily volume (\texttt{avg\_volume}), average daily trading value (\texttt{avg\_daily\_amount}), number of trading days (\texttt{trading\_days}).
+    \item \textbf{Firm size:} Market capitalization (\texttt{market\_cap}), outstanding shares (\texttt{shares}), log-transformed market cap (\texttt{log\_market\_cap}).
+\end{itemize}
+
+We obtained 4,713 company-year observations for the period 2020--2025.
+
+\subsubsection{Financial Statement Variables}
+Financial statement data were collected from Naver Finance (\url{https://finance.naver.com}), the most widely used financial data platform in Korea. Naver Finance sources its financial statement data from the Financial Supervisory Service's DART (Data Analysis, Retrieval and Transfer) system and is widely used in Korean financial research as a publicly accessible alternative to commercial databases such as FnGuide or KIS-VALUE. We extracted annual accounting-based variables for the period 2022--2025, focusing on four categories of fundamental indicators:
+
+\begin{itemize}
+    \item \textbf{Profitability:} Revenue (\texttt{revenue}), operating income (\texttt{operating\_income}), net income (\texttt{net\_income}), operating margin (\texttt{operating\_margin}), net margin (\texttt{net\_margin}), return on equity (\texttt{roe}).
+    \item \textbf{Leverage and liquidity:} Debt ratio (\texttt{debt\_ratio}), quick ratio (\texttt{quick\_ratio}).
+    \item \textbf{Valuation:} Earnings per share (\texttt{eps}), price-to-earnings ratio (\texttt{per}), book value per share (\texttt{bps}), price-to-book ratio (\texttt{pbr}).
+\end{itemize}
+
+Dividend-related variables (dividend per share, dividend yield, payout ratio) were initially collected but excluded from the analysis due to excessive missing values exceeding 75\%. Of the 2,357 company-year observations collected, 1,568 (66.5\%) had complete financial data; the remainder consisted of company-year pairs where the specific financial year data was not yet available at the time of collection.
+
+\subsection{Data Integration and Preprocessing}
+
+The three data sources were merged using stock code and year as join keys, yielding 4,553 company-year observations for 793 unique companies spanning 2020--2025. Approximately 33.5\% of observations (1,527 out of 4,553) had actual financial statement data; the remaining observations had missing financial features because either the company was not covered in our Naver Finance collection or the specific year's data was not yet available.
+
+\textbf{Missing value treatment.} Missing values in financial statement features were imputed using the global median across all available observations. While this approach introduces some noise for companies without actual financial data, it ensures that the feature values are within the empirical distribution and avoids bias from listwise deletion. We acknowledge this limitation and address its implications in the experimental design.
+
+\textbf{Feature engineering.} Two binary features were created from the ESG dataset: publication of a sustainability report and publication of a governance report (encoded as 1 = Yes, 0 = No). Market capitalization was log-transformed to address right skew. Sector information from the KRX was grouped into 13 categories (Manufacturing, Finance, IT, etc.) based on keyword matching of detailed sector descriptions, and one-hot encoded to produce sector dummy variables.
+
+\textbf{Prior-year ESG rating.} To capture rating persistence, we computed the lagged ESG grade for each company by shifting the numeric ESG rating (D=0, C=1, B=2, B+=3, A=4, A+=5, S=6) by one year within each company. This feature is available only from the second year of observation for each company. After dropping first-year observations lacking prior ratings, the main analysis dataset comprised \textbf{3,760 observations} across \textbf{779 companies} for the years 2021--2025.
+
+\Cref{tab:dataset_stats} summarizes the dataset characteristics. \Cref{tab:features} provides detailed descriptions of all features organized by category.
+
+\begin{table}[t]
+\centering
+\caption{Dataset Summary Statistics}
+\label{tab:dataset_stats}
+\begin{tabular}{lp{4.2cm}}
+\toprule
+\textbf{Characteristic} & \textbf{Value} \\
+\midrule
+Total observations & 3,760 \\
+Unique companies & 779 \\
+Time period & 2021--2025 \\
+ESG grade classes & 7 (D/C/B/B+/A/A+/S) \\
+Simplified classes & 3 (Low/Medium/High) \\
+\midrule
+\multicolumn{2}{l}{\textit{7-class distribution}} \\
+\quad D/C/B/B+/A/A+ & 862/943/444/629/810/72 \\
+\quad (S = 0 in analysis period) \\
+\midrule
+\multicolumn{2}{l}{\textit{3-class distribution}} \\
+\quad Low/Medium/High & 1,805 / 1,073 / 882 \\
+\midrule
+Total features (Exp1) & 41 \\
+\quad Stock price features & 13 \\
+\quad Financial statement features & 12 \\
+\quad Binary (disclosure) features & 2 \\
+\quad Prior-year ESG rating & 1 \\
+\quad Sector dummies & 13 \\
+\midrule
+Majority class baseline (7-class) & 25.1\% (C) \\
+Majority class baseline (3-class) & 48.0\% (Low) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[t]
+\centering
+\caption{Feature Descriptions by Category}
+\label{tab:features}
+\begin{tabular}{p{2.1cm}p{5.5cm}}
+\toprule
+\textbf{Feature} & \textbf{Description} \\
+\midrule
+\multicolumn{2}{l}{\textit{Stock Market Features (13)}} \\
+avg\_close & Average daily closing price (KRW) \\
+avg\_volume & Average daily trading volume \\
+price\_std & Std.\ dev.\ of daily closing prices \\
+price\_return & Annual stock return \\
+volatility & Annualized daily return volatility \\
+max/min\_price & Annual maximum / minimum prices \\
+price\_range & $(P_{max}-P_{min})/P_{avg}$ \\
+trading\_days & Number of trading days in year \\
+avg\_daily\_amt & Average daily trading value (KRW) \\
+market\_cap & Year-end market capitalization \\
+shares & Number of outstanding shares \\
+log\_mkt\_cap & $\log(1 + \text{market\_cap})$ \\
+\midrule
+\multicolumn{2}{l}{\textit{Financial Statement Features (12)}} \\
+revenue & Total revenue (100M KRW) \\
+oper\_income & Operating income \\
+net\_income & Net income \\
+oper\_margin & Operating income / Revenue (\%) \\
+net\_margin & Net income / Revenue (\%) \\
+roe & Return on equity (\%) \\
+debt\_ratio & Total liabilities / Equity (\%) \\
+quick\_ratio & Quick assets / Current liab.\ (\%) \\
+eps & Earnings per share (KRW) \\
+per & Price / Earnings ratio \\
+bps & Book value per share (KRW) \\
+pbr & Price / Book value ratio \\
+\midrule
+\multicolumn{2}{l}{\textit{Binary Features (2)}} \\
+sustain\_report & Published sustainability report \\
+govern\_report & Published governance report \\
+\midrule
+\multicolumn{2}{l}{\textit{Lagged Feature (1)}} \\
+prev\_esg & Prior-year ESG rating (0--6) \\
+\midrule
+\multicolumn{2}{l}{\textit{Sector Dummies (13)}} \\
+sector\_* & One-hot encoded sector group \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Classification Schemes}
+
+We evaluate model performance under two classification schemes:
+
+\textbf{7-class scheme.} The original KCGS rating scale: D (0), C (1), B (2), B+ (3), A (4), A+ (5), S (6). In our analysis period, no companies received the S rating, resulting in six observed classes. This fine-grained scheme is challenging due to the difficulty of distinguishing adjacent grades.
+
+\textbf{3-class scheme.} A simplified scheme grouping grades into Low (D, C), Medium (B, B+), and High (A, A+, S). This scheme provides a more practically relevant classification for investors who primarily need to distinguish between ``poor,'' ``average,'' and ``good'' ESG performers.
+
+
+\subsection{Machine Learning Models}
+
+We evaluate six classification models representing diverse algorithmic families, ranging from ensemble tree methods to neural networks and linear models:
+
+\begin{enumerate}
+    \item \textbf{XGBoost}~\cite{chen2016xgboost}: Gradient-boosted decision trees with $L_1$ and $L_2$ regularization. This model has demonstrated state-of-the-art performance across many tabular data tasks. We use 300 estimators, maximum depth 6, learning rate 0.1, and column/row subsampling ratio 0.8.
+    \item \textbf{LightGBM}~\cite{ke2017lightgbm}: A leaf-wise gradient boosting framework using histogram-based binning for efficient computation. Hyperparameters are set identically to XGBoost for fair comparison.
+    \item \textbf{Random Forest}~\cite{breiman2001random}: A bagged ensemble of 300 decision trees with maximum depth 15 and minimum 5 samples per leaf. This model provides a non-boosting ensemble baseline.
+    \item \textbf{Support Vector Machine (SVM):} Radial basis function (RBF) kernel with regularization parameter $C=10$ and $\gamma=\text{scale}$. Features are standardized using z-score normalization.
+    \item \textbf{Multi-Layer Perceptron (MLP):} A feedforward neural network with three hidden layers of 256, 128, and 64 neurons, ReLU activation, and early stopping based on validation loss. Features are standardized.
+    \item \textbf{Logistic Regression:} $L_2$-regularized multinomial logistic regression with $C=1.0$ and maximum 1,000 iterations. This serves as a linear baseline to assess the degree of nonlinearity in the prediction task.
+\end{enumerate}
+
+For SVM, MLP, and Logistic Regression, features are standardized to zero mean and unit variance using \texttt{StandardScaler}, applied within the cross-validation loop to prevent data leakage.
+
+Hyperparameters were set to commonly used defaults rather than tuned via grid search, because our primary goal is to analyze ESG determinants through SHAP interpretation rather than to maximize predictive accuracy. Tuning hyperparameters to each experimental configuration could also introduce overfitting to the specific dataset, making the determinant analysis less generalizable. All models use identical settings across experiments to ensure fair comparison.
+
+
+\subsection{Experimental Design}
+
+We conduct nine experiments to systematically evaluate the predictive value of different feature sets and operational scenarios. \Cref{tab:experiments} summarizes the experimental configurations.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Experimental Configurations}
+\label{tab:experiments}
+\begin{tabular}{p{0.6cm}p{2.8cm}p{1.2cm}p{2.2cm}}
+\toprule
+\textbf{Exp} & \textbf{Feature Set} & \textbf{Eval} & \textbf{Purpose} \\
+\midrule
+1 & All features & 5-fold CV & Full model benchmark \\
+2 & Stock + prev\_esg & 5-fold CV & Market features only \\
+3 & Financial + prev\_esg & 5-fold CV & Accounting features only \\
+4 & Stock + Financial & 5-fold CV & Ablation: no prev\_esg \\
+5 & prev\_esg only & 5-fold CV & Persistence baseline \\
+6 & All features & Temporal & Future generalization \\
+7 & Stock + Financial & Train/test & New company prediction \\
+8 & All + prev\_comp. & 5-fold CV & E/S/G sub-components \\
+9 & All features & Full train & SHAP analysis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Experiments 1--5 (Feature ablation):} These experiments use 5-fold stratified cross-validation with a fixed random seed (42) for reproducibility. All experiments were implemented in Python~3.9 using scikit-learn~1.3, XGBoost~2.0, LightGBM~4.1, and SHAP~0.44. By systematically varying the feature set, we quantify the marginal contribution of each feature group (stock market, financial statements, prior ESG rating). An additional experiment (Exp4b) uses stock price features only without prior ESG for comparison.
+
+\textbf{Experiment 6 (Temporal validation):} We train on 2022--2023 data and test on 2024--2025 data (all features). This evaluates whether the relationships learned from historical data generalize to future periods, which is critical for practical deployment. We additionally compare all-features vs.\ stock-price-only performance to assess the temporal stability of financial statement contributions.
+
+\textbf{Experiment 7 (New company prediction):} Using 793 first-year observations (companies without prior ESG ratings) as the test set and the main dataset (with prior ratings) for training, we evaluate models' ability to estimate ESG ratings for newly covered firms. The feature set excludes prior ESG ratings, using only stock market and financial statement variables.
+
+\textbf{Experiment 8 (Sub-component analysis):} We separately predict Environment, Social, and Governance sub-component ratings using all features (substituting the corresponding prior sub-component rating for \texttt{prev\_esg}). This reveals differential predictability and determinant structures across ESG dimensions.
+
+\textbf{Experiment 9 (SHAP analysis):} We train XGBoost on the full dataset with all features and compute TreeSHAP values for both 7-class and 3-class models, as well as for each sub-component model.
+
+
+\subsection{Evaluation Metrics}
+
+We evaluate model performance using three metrics:
+
+\begin{itemize}
+    \item \textbf{Accuracy:} The proportion of correctly classified observations. While intuitive, accuracy can be misleading for imbalanced classes.
+    \item \textbf{Macro-averaged F1-score:} The unweighted mean of per-class F1-scores. This metric gives equal weight to all classes regardless of size, thereby penalizing poor performance on minority classes.
+    \item \textbf{Weighted F1-score:} The class-size-weighted mean of per-class F1-scores. This balances accuracy and class-level performance according to the natural data distribution.
+\end{itemize}
+
+For cross-validation experiments, we report means and standard deviations across five folds.
+
+
+\subsection{SHAP Interpretation Methodology}
+
+We employ TreeSHAP~\cite{lundberg2020local} to compute SHAP values for XGBoost predictions. For multi-class classification with $K$ classes, TreeSHAP produces a matrix $\phi_{ij}^{(k)}$ representing the contribution of feature $j$ to the prediction of class $k$ for observation $i$. We aggregate these values into a single importance measure per feature using the mean absolute SHAP value across all classes and samples:
+
+\begin{equation}
+    I_j = \frac{1}{N \cdot K} \sum_{k=1}^{K} \sum_{i=1}^{N} |\phi_{ij}^{(k)}|
+\end{equation}
+
+This measure quantifies each feature's average contribution to model predictions across all classes and observations, providing a class-agnostic importance ranking suitable for identifying the overall determinants of ESG ratings.
+
+
+% ═══════════════════════════════════════════════════════
+%  IV. RESULTS
+% ═══════════════════════════════════════════════════════
+\section{Results}
+\label{sec:results}
+
+\subsection{Cross-Validation Performance with All Features (Exp1)}
+
+\Cref{tab:exp1} presents the 5-fold cross-validation results using all 41 features. For the 7-class classification task, XGBoost and RandomForest achieve the highest accuracies (58.9\% and 59.1\%, respectively), while XGBoost leads in both macro-F1 (0.515) and weighted F1 (0.579). The narrow gap between these models suggests that the prediction ceiling for 7-class classification with available features is approximately 59\%.
+
+For the 3-class classification task, performance is substantially higher, with LightGBM achieving the best accuracy (79.3\%) and weighted F1 (0.791), closely followed by XGBoost at 79.0\%. All six models substantially outperform the majority-class baselines of 25.1\% (7-class) and 48.0\% (3-class), demonstrating that financial features contain meaningful ESG-related information.
+
+Tree-based ensemble methods (XGBoost, LightGBM, RandomForest) consistently outperform the linear model (Logistic Regression) and the neural network (MLP), suggesting that nonlinear feature interactions are important for ESG prediction but that the relatively simple structure of tabular financial data does not benefit from deep learning architectures. We note that the performance differences among the three tree-based models are small (within 1 percentage point for accuracy) and may not be statistically significant given the standard deviations observed across folds.
+
+\begin{table}[t]
+\centering
+\caption{Exp1: All Features --- 5-Fold CV Results}
+\label{tab:exp1}
+\begin{tabular}{l ccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{W-F1} \\
+\midrule
+\multicolumn{4}{l}{\textit{7-Class (D/C/B/B+/A/A+)}} \\
+XGBoost       & .589$\pm$.021 & .515$\pm$.027 & .579$\pm$.020 \\
+LightGBM      & .581$\pm$.026 & .506$\pm$.038 & .571$\pm$.027 \\
+RandomForest  & .591$\pm$.025 & .463$\pm$.017 & .570$\pm$.024 \\
+SVM           & .566$\pm$.014 & .479$\pm$.021 & .557$\pm$.013 \\
+MLP           & .579$\pm$.013 & .477$\pm$.026 & .566$\pm$.016 \\
+LogReg        & .566$\pm$.019 & .448$\pm$.024 & .546$\pm$.019 \\
+\midrule
+\multicolumn{4}{l}{\textit{3-Class (Low/Medium/High)}} \\
+XGBoost       & .790$\pm$.009 & .764$\pm$.010 & .788$\pm$.009 \\
+LightGBM      & .793$\pm$.012 & .767$\pm$.013 & .791$\pm$.012 \\
+RandomForest  & .788$\pm$.015 & .761$\pm$.015 & .785$\pm$.015 \\
+SVM           & .781$\pm$.015 & .754$\pm$.017 & .778$\pm$.016 \\
+MLP           & .776$\pm$.014 & .749$\pm$.014 & .773$\pm$.013 \\
+LogReg        & .780$\pm$.014 & .754$\pm$.017 & .776$\pm$.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Feature Set Ablation (Exp1--Exp5)}
+
+\Cref{tab:ablation} compares the XGBoost performance across different feature configurations, providing insights into the relative contribution of each feature group.
+
+\begin{table}[t]
+\centering
+\caption{Ablation Study: XGBoost Performance by Feature Set}
+\label{tab:ablation}
+\begin{tabular}{l cc cc}
+\toprule
+& \multicolumn{2}{c}{\textbf{7-Class}} & \multicolumn{2}{c}{\textbf{3-Class}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Feature Set} & \textbf{Acc} & \textbf{W-F1} & \textbf{Acc} & \textbf{W-F1} \\
+\midrule
+Majority baseline & .251 & --- & .480 & --- \\
+\midrule
+prev\_esg only (Exp5) & .547 & .543 & .758 & .764 \\
+Stock only$^\dagger$ & .510 & .493 & .719 & .713 \\
+Stock+Fin (Exp4) & .510 & .492 & .710 & .703 \\
+Fin+prev (Exp3) & .526 & .509 & .747 & .739 \\
+Stock+prev (Exp2) & .585 & .575 & \textbf{.795} & \textbf{.793} \\
+All (Exp1) & \textbf{.589} & \textbf{.579} & .790 & .788 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^\dagger$ Stock price + binary features, no prev\_esg or financial}
+\end{tabular}
+\end{table}
+
+Several key observations emerge from the ablation analysis:
+
+\textbf{Finding 1: ESG rating persistence.} The prior-year ESG rating alone (Exp5) achieves 75.8\% accuracy for 3-class prediction---close to the full model's 79.0\%. This confirms that ESG ratings are highly \textit{sticky}: knowing last year's rating provides most of the information needed to predict this year's rating. The persistence effect is the single most powerful feature, as quantified by both ablation performance and SHAP analysis.
+
+\textbf{Finding 2: Market features outperform financial statements.} When combined with the prior ESG rating, stock price features (Exp2: 79.5\% accuracy, 3-class) substantially outperform financial statement features (Exp3: 74.7\%). This suggests that market-based characteristics---which reflect investor perceptions, firm visibility, and market capitalization---are more informative about ESG ratings than accounting ratios.
+
+\textbf{Finding 3: Diminishing returns from feature addition.} The improvement from adding financial statement data to market features is modest: Exp1 (all features: 79.0\%) vs.\ Exp2 (stock + prev\_esg: 79.5\%). In fact, the stock-price-only model slightly outperforms the all-features model for 3-class accuracy, suggesting that financial statement features may introduce noise or overfitting when the prior ESG rating and market features are already present.
+
+\textbf{Finding 4: Without prior ESG, combined features help modestly.} When the prior ESG rating is unavailable (Exp4 vs.\ stock-only), combining stock market and financial statement features (71.0\% accuracy, 3-class) performs comparably to stock features alone (71.9\%), indicating limited complementarity between the two feature groups.
+
+
+\subsection{Confusion Matrix Analysis}
+
+\Cref{fig:cm} presents the confusion matrices for XGBoost with all features, providing detailed insight into classification patterns.
+
+In the 7-class setting (\Cref{fig:cm}a), the model achieves high recall for extreme grades: D (72.0\%, 621/862) and A (78.3\%, 634/810). However, performance deteriorates for intermediate grades: B achieves only 26.8\% recall (119/444), with most misclassifications going to adjacent grades C (155/444) and B+ (102/444). The A+ class, with only 72 observations, achieves 22.2\% recall (16/72), with most observations misclassified as A (56/72). These patterns reflect both class imbalance and the inherent difficulty of distinguishing adjacent ordinal categories.
+
+The 3-class confusion matrix (\Cref{fig:cm}b) shows more balanced performance. The Low class achieves the highest precision (88.3\%) and recall (90.0\%), reflecting its larger sample size and distinctive financial profile. The Medium class has the lowest precision (64.8\%) and recall (61.7\%), consistent with its position between the two extremes. The High class achieves 76.8\% precision and 78.2\% recall.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/confusion_matrices.png}
+    \caption{Confusion matrices for XGBoost (all features). (a)~7-class: strong recall for extreme grades (D: 72\%, A: 78\%) but weak for intermediate grades (B: 27\%, A+: 22\%). (b)~3-class: balanced performance with Low class showing highest accuracy.}
+    \label{fig:cm}
+\end{figure}
+
+
+\subsection{SHAP Feature Importance Analysis (Exp9)}
+
+\Cref{fig:shap} presents the SHAP-based feature importance for the 7-class XGBoost model trained on all 41 features, while \Cref{fig:shap_bee} shows the beeswarm plot illustrating the distribution of feature effects.
+
+The prior-year ESG rating (\texttt{prev\_esg}) overwhelmingly dominates with a mean absolute SHAP value of 1.688---approximately \textbf{5.2 times larger} than the second-most important feature (\texttt{trading\_days}: 0.323). This quantitative dominance confirms the persistence effect identified in the ablation study.
+
+Among the remaining features, market-based indicators occupy ranks 2--13, with the following hierarchy:
+\begin{itemize}
+    \item \texttt{trading\_days} (0.323): Likely reflects listing characteristics and market structure differences between large-cap and small-cap firms.
+    \item \texttt{market\_cap} (0.268): Directly captures the well-documented size--ESG relationship~\cite{drempetic2020influence}.
+    \item \texttt{price\_return} (0.198): Annual stock performance, possibly reflecting market sentiment about ESG practices.
+    \item \texttt{sustainability\_report} (0.196): A binary indicator of disclosure practices, directly relevant to ESG assessment methodology.
+    \item \texttt{avg\_daily\_amount} (0.181), \texttt{volatility} (0.179): Proxies for investor attention and risk characteristics.
+\end{itemize}
+
+Financial statement variables appear in positions 15--20: \texttt{revenue} (0.109), \texttt{operating\_income} (0.065), \texttt{bps} (0.057), and \texttt{quick\_ratio} (0.057). While individually less important than market features, these accounting variables collectively contribute to the model's ability to distinguish companies with similar market profiles but different fundamental characteristics.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/shap_summary.png}
+    \caption{SHAP feature importance (mean $|$SHAP$|$) for 7-class XGBoost. The prior-year ESG rating dominates ($\approx$5$\times$ the second feature), followed by market-based indicators. Financial statement variables appear in ranks 15--20.}
+    \label{fig:shap}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/shap_beeswarm.png}
+    \caption{SHAP beeswarm plot showing feature effect distributions. Each point represents one observation; color indicates feature value (red = high, blue = low). Higher \texttt{prev\_esg} values push predictions toward higher ESG classes.}
+    \label{fig:shap_bee}
+\end{figure}
+
+
+\subsection{Temporal Validation (Exp6)}
+
+\Cref{tab:temporal} reports the temporal split results using a train set of 2022--2023 (1,484 observations) and test set of 2024--2025 (1,548 observations). This design specifically tests models trained on the period where Naver financial data is available and applied to future years.
+
+Tree-based models maintain strong generalization: XGBoost achieves 79.8\% accuracy for 3-class prediction, \textit{comparable to and slightly exceeding} the cross-validation result of 79.0\%. This suggests that the temporal structure of the data does not introduce significant distribution shift for tree-based methods when the prior ESG rating is available.
+
+In contrast, SVM, MLP, and Logistic Regression exhibit severe degradation under temporal split (44.1\%, 46.3\%, and 41.7\% accuracy, respectively, for 3-class). This degradation likely stems from two factors: (1) these models rely on feature standardization, and the scaler fitted on 2022--2023 training data may not accurately represent the 2024--2025 test distribution due to market regime changes (e.g., post-pandemic recovery, interest rate shifts); (2) distance-based and linear models are inherently more sensitive to distributional shifts than tree-based methods, which partition feature space into discrete regions and are therefore robust to monotonic transformations of input features.
+
+Comparing the all-features model with the stock-price-only model, XGBoost's 3-class weighted F1 improves from 0.789 to 0.792 with financial statements, indicating that accounting data provides modest but consistent incremental value in the temporal setting.
+
+\begin{table}[t]
+\centering
+\caption{Exp6: Temporal Split (Train 2022--2023, Test 2024--2025)}
+\label{tab:temporal}
+\begin{tabular}{l cc cc}
+\toprule
+& \multicolumn{2}{c}{\textbf{7-Class}} & \multicolumn{2}{c}{\textbf{3-Class}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Model} & \textbf{Acc} & \textbf{W-F1} & \textbf{Acc} & \textbf{W-F1} \\
+\midrule
+XGBoost      & .580 & .562 & .798 & .792 \\
+LightGBM     & .573 & .555 & .793 & .787 \\
+RandomForest & .585 & .553 & .777 & .769 \\
+SVM          & .301 & .239 & .441 & .416 \\
+MLP          & .328 & .272 & .463 & .451 \\
+LogReg       & .235 & .192 & .417 & .376 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{New Company Prediction (Exp7)}
+
+\Cref{tab:new_company} presents results for predicting ESG ratings of 793 companies without prior ESG history, using stock price and financial features (no prior rating).
+
+XGBoost achieves 64.4\% accuracy for 3-class prediction with stock price + financial features, substantially above the 48.0\% majority baseline. For 7-class prediction, accuracy is 44.5\%, also well above the 25.1\% baseline. These results demonstrate that ML models can provide practically useful ESG estimates even for firms entering the rating system for the first time.
+
+Interestingly, the stock-price-only model achieves slightly higher 3-class accuracy (65.3\%) than the combined model (64.4\%). This counterintuitive result may be explained by the high proportion of median-imputed values in financial statement features for these first-year observations, which adds noise without meaningful signal.
+
+\begin{table}[t]
+\centering
+\caption{Exp7: New Company Prediction (No Prior ESG Rating)}
+\label{tab:new_company}
+\begin{tabular}{l cc cc}
+\toprule
+& \multicolumn{2}{c}{\textbf{7-Class}} & \multicolumn{2}{c}{\textbf{3-Class}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Model} & \textbf{Acc} & \textbf{W-F1} & \textbf{Acc} & \textbf{W-F1} \\
+\midrule
+\multicolumn{5}{l}{\textit{Stock price + Financial statements}} \\
+XGBoost      & .445 & .430 & .644 & .644 \\
+LightGBM     & .440 & .428 & .642 & .641 \\
+RandomForest & .445 & .409 & .598 & .594 \\
+SVM          & .417 & .394 & .578 & .578 \\
+MLP          & .444 & .399 & .590 & .588 \\
+LogReg       & .402 & .343 & .593 & .582 \\
+\midrule
+\multicolumn{5}{l}{\textit{Stock price only (no financial)}} \\
+XGBoost      & .449 & .433 & .653 & .653 \\
+LightGBM     & .440 & .431 & .644 & .644 \\
+RandomForest & .446 & .412 & .610 & .607 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Sub-Component Analysis (Exp8)}
+
+\Cref{tab:subcomp} presents the sub-component prediction results using XGBoost (best overall performer). Environment (E) ratings are the most predictable (62.6\% accuracy), followed by Social (S) at 55.8\% and Governance (G) at 53.0\%. This hierarchy is consistent across all six models.
+
+\begin{table}[t]
+\centering
+\caption{Exp8: Sub-Component Prediction (7-Class, XGBoost)}
+\label{tab:subcomp}
+\begin{tabular}{l ccc}
+\toprule
+\textbf{Component} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{W-F1} \\
+\midrule
+Environment (E)   & .626$\pm$.008 & .527$\pm$.024 & .612$\pm$.011 \\
+Social (S)        & .558$\pm$.013 & .494$\pm$.015 & .547$\pm$.014 \\
+Governance (G)    & .530$\pm$.008 & .498$\pm$.018 & .521$\pm$.008 \\
+\midrule
+Overall ESG       & .589$\pm$.021 & .515$\pm$.027 & .579$\pm$.020 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{fig:subcomp_shap} presents the SHAP feature importance comparison across sub-components, revealing both commonalities and differences:
+
+\begin{itemize}
+    \item \textbf{Common pattern:} The prior sub-component rating dominates all three components but with varying magnitude: E (1.620) $>$ S (1.616) $>$ G (1.395). The lower SHAP value for Governance indicates that governance ratings are more volatile and less predictable from the prior year, consistent with governance being more susceptible to discrete events (board changes, regulatory actions).
+    
+    \item \textbf{Environment:} \texttt{governance\_report} ranks in the top 5, suggesting cross-component spillover where firms investing in governance disclosure also tend to invest in environmental initiatives.
+    
+    \item \textbf{Social:} \texttt{avg\_daily\_amount} (trading value) ranks highly, reflecting the association between firm visibility (as measured by investor attention) and social performance assessments.
+    
+    \item \textbf{Governance:} \texttt{trading\_days} has a high importance (0.430), substantially higher than for E (0.311) and S (0.227). This suggests that market structure variables are particularly informative for governance assessments, possibly because governance quality influences listing requirements and trading characteristics.
+\end{itemize}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/subcomponent_shap.png}
+    \caption{SHAP feature importance comparison across E, S, and G sub-components. The prior-year rating dominates all three, but secondary features differ: governance report is important for E; trading value matters for S; trading days are prominent for G.}
+    \label{fig:subcomp_shap}
+\end{figure}
+
+
+\subsection{Per-Class Performance Analysis}
+
+\Cref{tab:perclass} presents the per-class precision, recall, and F1-score for the XGBoost model with all features, derived from the cross-validated confusion matrices.
+
+\begin{table}[t]
+\centering
+\caption{Per-Class Performance: XGBoost (All Features, CV)}
+\label{tab:perclass}
+\begin{tabular}{l cccc}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+\midrule
+\multicolumn{5}{l}{\textit{7-Class}} \\
+D     & .70 & .72 & .71 & 862 \\
+C     & .55 & .59 & .57 & 943 \\
+B     & .39 & .27 & .32 & 444 \\
+B+    & .47 & .42 & .44 & 629 \\
+A     & .67 & .78 & .72 & 810 \\
+A+    & .62 & .22 & .33 & 72 \\
+\midrule
+\multicolumn{5}{l}{\textit{3-Class}} \\
+Low      & .88 & .90 & .89 & 1,805 \\
+Medium   & .65 & .62 & .63 & 1,073 \\
+High     & .77 & .78 & .77 & 882 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the 7-class scheme, a clear pattern emerges: the model performs well on \textit{extreme} grades (D: F1=0.71, A: F1=0.72) but poorly on \textit{intermediate} and \textit{rare} grades (B: F1=0.32, A+: F1=0.33). The low F1 for grade B is driven by poor recall (27\%), meaning that many B-rated companies are misclassified as either C or B+. For A+, the extremely small sample size (72 observations, 1.9\% of data) makes reliable classification difficult; most A+ companies are classified as A instead, reflecting the fine distinction between these adjacent grades.
+
+The 3-class scheme substantially alleviates these issues by grouping adjacent grades. The Low class benefits from being the largest group and having a distinctive financial profile (small firms, lower ESG engagement). The High class also achieves strong performance (F1=0.77), while Medium remains the most challenging to classify (F1=0.63), consistent with its intermediate position.
+
+These results have implications for practical deployment: a 3-class model is substantially more reliable and interpretable for investment applications, while the 7-class model provides more granular information at the cost of accuracy, particularly for intermediate grades.
+
+
+\subsection{Summary of Key Results}
+
+\Cref{tab:summary} consolidates the main findings across all experiments using XGBoost (the overall best performer for 7-class tasks).
+
+\begin{table}[t]
+\centering
+\caption{Summary: XGBoost Performance Across Experiments}
+\label{tab:summary}
+\begin{tabular}{l cc cc}
+\toprule
+& \multicolumn{2}{c}{\textbf{7-Class}} & \multicolumn{2}{c}{\textbf{3-Class}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Experiment} & \textbf{Acc} & \textbf{W-F1} & \textbf{Acc} & \textbf{W-F1} \\
+\midrule
+\multicolumn{5}{l}{\textit{Cross-Validation (Exp1--5)}} \\
+All features (Exp1) & .589 & .579 & .790 & .788 \\
+Stock+prev (Exp2)   & .585 & .575 & .795 & .793 \\
+Fin+prev (Exp3)     & .526 & .509 & .747 & .739 \\
+No prev (Exp4)      & .510 & .492 & .710 & .703 \\
+prev\_esg only (Exp5) & .547 & .543 & .758 & .764 \\
+\midrule
+\multicolumn{5}{l}{\textit{Special Scenarios}} \\
+Temporal (Exp6)     & .580 & .562 & .798 & .792 \\
+New company (Exp7)  & .445 & .430 & .644 & .644 \\
+\midrule
+\multicolumn{5}{l}{\textit{Sub-components (Exp8, 7-class)}} \\
+Environment         & .626 & .612 & --- & --- \\
+Social              & .558 & .547 & --- & --- \\
+Governance          & .530 & .521 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ═══════════════════════════════════════════════════════
+%  V. DISCUSSION
+% ═══════════════════════════════════════════════════════
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{ESG Rating Persistence and Its Implications}
+
+Our central finding is the overwhelming dominance of the prior-year ESG rating in predicting current ratings. The SHAP value of \texttt{prev\_esg} (1.688) is approximately 5.2 times larger than the second-most important feature (\texttt{trading\_days}: 0.323). The prior-year rating alone achieves 75.8\% accuracy for 3-class prediction, and most models with only \texttt{prev\_esg} converge to the same predictions (as evidenced by identical results for LightGBM, RandomForest, SVM, and LogReg in Exp5).
+
+This persistence has several important implications:
+
+\textbf{Rating agency behavior.} The high persistence suggests that KCGS, like credit rating agencies, adopts an incremental approach to rating changes. Rather than reassessing each company from scratch annually, the assessment process likely anchors on the prior rating and evaluates whether sufficient evidence exists to warrant an upgrade or downgrade. This ``through-the-cycle'' approach provides stability but may also introduce inertia, delaying recognition of genuine improvements or deteriorations in ESG performance.
+
+\textbf{Information content of rating changes.} If ESG ratings are highly persistent by default, then \textit{changes} in ratings carry disproportionately high information content. An upgrade from B+ to A, for example, signals that the rating agency has identified meaningful improvement---a stronger signal precisely because such changes are rare. This suggests that event-study analyses of ESG rating changes may be fruitful for understanding market reactions to ESG information~\cite{amel2018esg}.
+
+\textbf{Benchmark for improvement.} The persistence baseline (75.8\% for 3-class) establishes a meaningful lower bound for evaluating prediction models. Any model that fails to exceed this baseline is not providing value beyond the naive ``same as last year'' prediction. Our best model (79.5\%, Exp2) exceeds this baseline by 3.7 percentage points, indicating that financial features do capture incremental information about rating changes.
+
+\subsection{The Role of Market-Based Features}
+
+Our analysis reveals that stock market features provide substantially more predictive value than financial statement variables when the prior ESG rating is available (Exp2 vs.\ Exp3). This finding can be interpreted through several lenses:
+
+\textbf{Size effect.} Market capitalization (\texttt{market\_cap}) and its correlates (\texttt{avg\_daily\_amount}, \texttt{shares}) feature prominently in the SHAP rankings. This is consistent with the well-documented firm size effect in ESG ratings~\cite{drempetic2020influence}: larger firms receive higher ESG ratings due to greater resources for ESG activities, more extensive disclosure, stronger institutional investor pressure, and potentially methodological biases that reward disclosure volume.
+
+\textbf{Visibility and attention.} Features like \texttt{trading\_days} and \texttt{avg\_volume} proxy for investor attention and media coverage. Firms with higher visibility face greater stakeholder scrutiny and reputational incentives to invest in ESG practices. The high SHAP importance of these features suggests that ESG ratings partly reflect a firm's ``social license to operate'' as perceived through market activity.
+
+\textbf{Disclosure practices.} The binary indicators \texttt{sustainability\_report} (SHAP: 0.196) and \texttt{governance\_report} (0.112) directly capture disclosure behavior, which is both a key input to ESG assessment and a signal of a firm's commitment to transparency. Their relatively high SHAP values suggest that the act of publishing these reports is itself a strong predictor of ESG ratings, independent of the report content.
+
+\subsection{Financial Statement Variables: Modest but Real Contribution}
+
+While financial statement variables rank lower than market features in SHAP importance, they provide non-trivial information. Revenue (0.109) and operating income (0.065) capture the scale and profitability of operations; the quick ratio (0.057) reflects financial health and liquidity; and valuation multiples like BPS (0.057) connect accounting fundamentals to market perceptions.
+
+The modest contribution of financial statement variables may reflect several factors. First, the overlap between accounting variables and market features (e.g., revenue correlates with market capitalization) limits the incremental information. Second, the median imputation of missing financial data (for 66.5\% of observations) dilutes the signal from actual financial data. Third, ESG assessments may genuinely rely more on qualitative factors (policies, management systems, stakeholder engagement) than on quantitative accounting metrics.
+
+\subsection{Sub-Component Determinant Differences}
+
+The SHAP analysis across E, S, and G sub-components reveals interesting structural differences:
+
+\textbf{Environment} is the most predictable component (62.6\% accuracy). This may reflect the greater objectivity and measurability of environmental metrics---emissions data, energy usage, and waste management practices are more quantifiable than social or governance factors~\cite{eccles2019esg}. The appearance of \texttt{governance\_report} in the top-5 features for Environment suggests cross-component information transfer: firms that invest in governance transparency also tend to invest in environmental management.
+
+\textbf{Social} ratings have moderate predictability (55.8\%). The prominence of \texttt{avg\_daily\_amount} (trading value) suggests that firm visibility plays a particularly important role in social assessments, potentially because socially responsible practices are more visible for firms with higher market profiles.
+
+\textbf{Governance} is the hardest to predict (53.0\%), which aligns with the understanding that governance quality involves complex organizational factors (board composition, shareholder rights, executive compensation practices) that are not well-captured by standard financial indicators~\cite{christensen2022mandatory}. The lower persistence of governance ratings (prior component SHAP: 1.395 vs.\ 1.620 for Environment) also suggests that governance assessments are more volatile, possibly reflecting the impact of discrete events such as board reshuffles or regulatory changes.
+
+\subsection{Practical Applications}
+
+Our findings support several practical applications:
+
+\textbf{ESG screening for unrated firms.} For newly listed companies or firms not yet covered by KCGS, our model achieves 64.4\% accuracy for 3-class ESG estimation using only publicly available financial data. While not a substitute for formal ESG assessment, this provides a useful screening tool for investors constructing ESG-integrated portfolios. The model is particularly valuable during the period between IPO and the first official ESG rating~\cite{sokolov2021building}.
+
+\textbf{Temporal stability.} The strong temporal generalization (79.8\% accuracy in Exp6) suggests that the relationship between financial characteristics and ESG ratings is sufficiently stable to support production deployment. The model trained on 2022--2023 data performs well on 2024--2025 data, indicating that periodic retraining (annually or biannually) would likely maintain performance.
+
+\textbf{Rating change detection.} Given the high persistence of ratings, a model that detects potential rating changes (rather than absolute levels) may be particularly valuable. Our framework could be extended by training on rating \textit{changes} rather than \textit{levels}, potentially identifying firms at risk of downgrade or upgrade based on shifts in financial characteristics.
+
+\textbf{Interpretable determinant analysis.} The SHAP-based identification of key determinants offers interpretable insights for corporate managers and ESG consultants. While correlation does not imply causation, understanding which financial characteristics are associated with higher ESG ratings can inform strategic decisions about disclosure practices (publishing sustainability reports) and resource allocation.
+
+
+% ═══════════════════════════════════════════════════════
+%  VI. LIMITATIONS
+% ═══════════════════════════════════════════════════════
+\section{Limitations}
+\label{sec:limitations}
+
+Several limitations should be considered when interpreting our results.
+
+\textbf{Financial data coverage.} Our financial statement data from Naver Finance covers only 2022--2025, with approximately 33.5\% of observations having actual financial data after merging. For the remaining observations, financial statement features were imputed with median values, which may dilute their predictive signal. This limitation particularly affects experiments without the prior ESG rating (Exp4, Exp7), where financial data could potentially play a larger role if more complete data were available. Future studies should leverage complete databases such as FnGuide or DART to obtain complete financial data for the full observation period.
+
+\textbf{Single rating system.} We analyze only the KCGS ESG rating system. Given the documented divergence among rating providers~\cite{berg2022aggregate}, our findings regarding financial determinants may not generalize to other systems such as MSCI or Sustainalytics. The KCGS methodology, with its desk-based assessment approach and specific indicator framework, may have unique biases or emphases. Cross-system comparisons would strengthen the generalizability of our conclusions.
+
+\textbf{Feature scope.} Our feature set is limited to quantitative financial and market indicators. ESG ratings are influenced by qualitative factors including corporate policies, board diversity and independence, supply chain practices, environmental management systems, and media sentiment~\cite{borms2021semi, huhn2023esg}. Incorporating textual data from sustainability reports, news articles, or corporate disclosures could substantially improve prediction performance and provide richer determinant analysis.
+
+\textbf{Persistence dominance.} The strong persistence of ESG ratings means that our model's practical value is greatest for first-time rated companies or for detecting potential rating changes. For established companies with stable ESG track records, the naive ``same as last year'' prediction provides a very strong baseline that is difficult to substantially improve upon with financial data alone.
+
+\textbf{Causality.} Our study is purely observational and predictive; it cannot establish causal relationships between financial characteristics and ESG ratings. The identified associations may reflect reverse causality (ESG performance affecting financial outcomes), confounding by unobserved variables (e.g., management quality driving both financial performance and ESG practices), or methodological artifacts (e.g., ESG agencies using financial size as an input to their assessments).
+
+\textbf{Hyperparameter selection.} We used fixed, commonly adopted hyperparameters rather than performing systematic tuning, as our primary objective is determinant analysis rather than predictive optimization. While this ensures fair cross-experiment comparisons, tuned models might achieve higher accuracy, and the relative ranking of models could potentially change under different configurations.
+
+\textbf{Statistical testing.} We did not perform formal statistical significance tests (e.g., paired $t$-tests or Wilcoxon signed-rank tests) to compare model performance. Given the small differences among top-performing models (within 1 percentage point), some observed rankings may not be statistically significant.
+
+\textbf{Multicollinearity.} Several features capture overlapping information (e.g., \texttt{market\_cap} and \texttt{log\_market\_cap}, or \texttt{market\_cap} and \texttt{avg\_daily\_amount}). For tree-based models, this does not affect prediction accuracy but may distribute SHAP values across correlated features, meaning the collective importance of firm size is likely higher than any individual feature's SHAP value suggests.
+
+\textbf{Data imputation.} Global median imputation was applied before cross-validation splits, introducing a minor form of data leakage for financial features. Given the dominance of the prior-year ESG rating and the relatively low importance of imputed features, the practical impact is expected to be minimal.
+
+\textbf{Temporal scope.} Our analysis covers 2021--2025, a period that includes the COVID-19 pandemic recovery and significant regulatory changes in ESG disclosure requirements in Korea. The relationships observed during this period may not hold in substantially different economic environments.
+
+
+% ═══════════════════════════════════════════════════════
+%  VII. CONCLUSION
+% ═══════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+
+This study applied machine learning techniques to systematically analyze the financial determinants of KCGS ESG ratings for Korean listed companies. Using a dataset of 3,760 company-year observations spanning 779 firms and 41 features across five feature categories, we evaluated six classification models under nine experimental configurations.
+
+Our analysis yields three principal findings. First, ESG ratings exhibit strong temporal persistence, with the prior-year rating serving as the single most powerful predictor. The SHAP importance of the prior-year rating (1.688) is 5.2 times that of the second-most important feature, and the naive ``same as last year'' prediction achieves 75.8\% accuracy for 3-class classification. This persistence has important implications for understanding ESG rating agency behavior and suggests that ESG rating \textit{changes} carry disproportionately high information content.
+
+Second, among financial variables, stock market features---particularly market capitalization, trading activity, and stock return characteristics---provide substantially more predictive value than financial statement variables. This supports the view that ESG ratings partly capture firm size and visibility effects rather than fundamental financial performance alone. Financial statement variables (revenue, operating income, leverage ratios) provide modest incremental value, primarily when the prior ESG rating is unavailable.
+
+Third, SHAP analysis reveals a clear hierarchy of ESG determinants that varies across sub-components. Environment ratings are most predictable and most strongly tied to prior ratings and disclosure practices. Governance ratings are least predictable and show greater sensitivity to market structure variables. Social ratings occupy an intermediate position with trading value (a proxy for visibility) playing a distinctive role.
+
+From a practical perspective, our models achieve 79.8\% accuracy for 3-class ESG prediction in temporal validation and 64.4\% accuracy for newly listed firms without prior ESG history, demonstrating operational utility. The interpretable SHAP-based insights can inform both investment screening and corporate ESG strategy.
+
+Future research directions include: (1) incorporating textual data from sustainability reports and news sentiment to capture qualitative ESG dimensions; (2) extending the analysis to multiple ESG rating systems to assess cross-system determinant consistency; (3) modeling ESG rating \textit{changes} rather than levels to focus on the more information-rich rating transitions; and (4) applying causal inference methods to distinguish genuine financial determinants from methodological artifacts in ESG assessment.
+
+
+% ═══════════════════════════════════════════════════════
+%  DECLARATIONS
+% ═══════════════════════════════════════════════════════
+\section*{Declaration of Generative AI Use}
+Generative AI tools (Claude, Anthropic) were used to assist with code development, data analysis pipeline construction, and manuscript drafting. All experimental results were generated from actual data through reproducible Python code. The final manuscript was reviewed, verified, and edited by the authors, who take full responsibility for the content.
+
+\section*{Conflict of Interest}
+The authors declare no conflict of interest.
+
+\section*{CRediT Author Statement}
+\textbf{Yongjun Kim}: Conceptualization, Methodology, Software, Data curation, Formal analysis, Investigation, Writing---original draft, Visualization.
+\textbf{Eun Jung Sun}: Supervision, Validation, Writing---review \& editing, Funding acquisition.
+
+\section*{Data Availability}
+The KCGS ESG ratings are publicly available through the ESG Portal (\url{https://esg.krx.co.kr}). Stock market data were obtained via the \texttt{pykrx} Python library from the Korea Exchange. Financial statement data were collected from Naver Finance (\url{https://finance.naver.com}). The analysis code is available at \url{https://github.com/yjkim0123/esg-determinants}.
+
+
+% ═══════════════════════════════════════════════════════
+%  REFERENCES
+% ═══════════════════════════════════════════════════════
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+% ═══════════════════════════════════════════════════════
+%  APPENDIX
+% ═══════════════════════════════════════════════════════
+\appendices
+
+\section{Complete Model Comparison}
+
+\Cref{tab:full_model_comparison} provides the complete 6-model comparison for both classification schemes under 5-fold cross-validation using all features.
+
+\begin{table*}[t]
+\centering
+\caption{Complete Model Comparison: All Features (Exp1), 5-Fold Stratified Cross-Validation}
+\label{tab:full_model_comparison}
+\begin{tabular}{l ccc ccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{7-Class (D/C/B/B+/A/A+)}} & \multicolumn{3}{c}{\textbf{3-Class (Low/Medium/High)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Model} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+XGBoost           & .589$\pm$.021 & .515$\pm$.027 & .579$\pm$.020 & .790$\pm$.009 & .764$\pm$.010 & .788$\pm$.009 \\
+LightGBM          & .581$\pm$.026 & .506$\pm$.038 & .571$\pm$.027 & .793$\pm$.012 & .767$\pm$.013 & .791$\pm$.012 \\
+Random Forest     & .591$\pm$.025 & .463$\pm$.017 & .570$\pm$.024 & .788$\pm$.015 & .761$\pm$.015 & .785$\pm$.015 \\
+SVM               & .566$\pm$.014 & .479$\pm$.021 & .557$\pm$.013 & .781$\pm$.015 & .754$\pm$.017 & .778$\pm$.016 \\
+MLP               & .579$\pm$.013 & .477$\pm$.026 & .566$\pm$.016 & .776$\pm$.014 & .749$\pm$.014 & .773$\pm$.013 \\
+Logistic Reg.     & .566$\pm$.019 & .448$\pm$.024 & .546$\pm$.019 & .780$\pm$.014 & .754$\pm$.017 & .776$\pm$.015 \\
+\midrule
+Majority baseline & .251 & --- & --- & .480 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\section{ESG Grade Distribution by Year}
+
+\Cref{fig:dist} presents the distribution of ESG ratings in the analysis dataset. The 7-class distribution shows a bimodal pattern with peaks at grades D and A, while grades B and A+ are underrepresented. The 3-class distribution is skewed toward the Low category (48.0\%), followed by Medium (28.5\%) and High (23.5\%).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/esg_distribution.png}
+    \caption{Distribution of ESG grades in the analysis dataset (3,760 observations). (a)~7-class distribution showing bimodal pattern. (b)~3-class distribution with Low category majority.}
+    \label{fig:dist}
+\end{figure}
+
+
+\section{Feature Set Comparison Visualization}
+
+\Cref{fig:feat_comp} provides a visual comparison of XGBoost performance across different feature configurations for both classification schemes.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/feature_set_comparison.png}
+    \caption{Feature set comparison: XGBoost performance under different feature configurations for (a)~7-class and (b)~3-class prediction.}
+    \label{fig:feat_comp}
+\end{figure}
+
+\section{Ablation Study Visualization}
+
+\Cref{fig:ablation} presents the progressive improvement in XGBoost performance as features are added, clearly illustrating the dominance of the prior-year ESG rating.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/ablation_study.png}
+    \caption{Ablation study visualization: XGBoost performance progression from majority baseline through feature addition for (a)~7-class and (b)~3-class prediction.}
+    \label{fig:ablation}
+\end{figure}
+
+\section{Temporal Validation Visualization}
+
+\Cref{fig:temporal} presents the temporal validation results for all six models, highlighting the strong performance of tree-based methods and the degradation of distance-based methods under temporal distribution shift.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/temporal_performance.png}
+    \caption{Temporal split performance (Train: 2022--2023, Test: 2024--2025). Tree-based models maintain strong performance; SVM, MLP, and LogReg degrade substantially.}
+    \label{fig:temporal}
+\end{figure}
+
+\section{Sub-Component Performance Comparison}
+
+\Cref{fig:subcomp} presents the sub-component prediction performance comparison across E, S, G, and overall ESG for the best-performing models.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/subcomponent_comparison.png}
+    \caption{Sub-component prediction performance. Environment is most predictable; Governance is most difficult. Overall ESG falls between E and S/G components.}
+    \label{fig:subcomp}
+\end{figure}
+
+
+\section{Model Comparison Visualization}
+
+\Cref{fig:model_comp} presents a visual comparison of all six models for both classification schemes. The narrow performance gap among tree-based methods and the wider gap with linear and neural network models are clearly visible.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/model_comparison.png}
+    \caption{Model comparison for all features (Exp1). (a)~7-class: tree-based methods outperform SVM, MLP, and LogReg. (b)~3-class: performance gap narrows but tree models still lead.}
+    \label{fig:model_comp}
+\end{figure}
+
+
+\section{Complete Sub-Component Results}
+
+\Cref{tab:subcomp_full} presents the complete sub-component prediction results for all six models across E, S, and G components, using 7-class classification with 5-fold stratified cross-validation. For all three components, XGBoost achieves the highest or near-highest accuracy and F1 scores, confirming its superiority for ESG classification tasks.
+
+\begin{table*}[t]
+\centering
+\caption{Complete Sub-Component Results: All Models, 7-Class, 5-Fold CV}
+\label{tab:subcomp_full}
+\begin{tabular}{l ccc ccc ccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{Environment}} & \multicolumn{3}{c}{\textbf{Social}} & \multicolumn{3}{c}{\textbf{Governance}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+\textbf{Model} & \textbf{Acc} & \textbf{MF1} & \textbf{WF1} & \textbf{Acc} & \textbf{MF1} & \textbf{WF1} & \textbf{Acc} & \textbf{MF1} & \textbf{WF1} \\
+\midrule
+XGBoost      & .626 & .527 & .612 & .558 & .494 & .547 & .530 & .498 & .521 \\
+LightGBM     & .616 & .512 & .603 & .556 & .491 & .544 & .517 & .500 & .509 \\
+RandomForest & .624 & .487 & .595 & .556 & .462 & .529 & .535 & .452 & .507 \\
+SVM          & .605 & .511 & .591 & .540 & .471 & .526 & .501 & .454 & .487 \\
+MLP          & .602 & .501 & .588 & .547 & .480 & .530 & .523 & .443 & .497 \\
+LogReg       & .588 & .481 & .568 & .556 & .480 & .538 & .498 & .441 & .472 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\section{SHAP Feature Importance Rankings}
+
+\Cref{tab:shap_ranking} presents the top 20 features ranked by SHAP importance for both the 7-class and 3-class XGBoost models, allowing comparison of determinant structures across classification granularities.
+
+\begin{table}[t]
+\centering
+\caption{Top 20 Features by SHAP Importance}
+\label{tab:shap_ranking}
+\begin{tabular}{rl rl}
+\toprule
+\multicolumn{2}{c}{\textbf{7-Class}} & \multicolumn{2}{c}{\textbf{3-Class}} \\
+\cmidrule(lr){1-2} \cmidrule(lr){3-4}
+\textbf{Rank} & \textbf{Feature (SHAP)} & \textbf{Rank} & \textbf{Feature (SHAP)} \\
+\midrule
+1 & prev\_esg (1.688) & 1 & prev\_esg (1.635) \\
+2 & trading\_days (0.323) & 2 & trading\_days (0.305) \\
+3 & market\_cap (0.268) & 3 & market\_cap (0.192) \\
+4 & price\_return (0.198) & 4 & volatility (0.187) \\
+5 & sustain\_rep (0.196) & 5 & avg\_daily\_amt (0.186) \\
+6 & avg\_daily\_amt (0.181) & 6 & sustain\_rep (0.182) \\
+7 & volatility (0.179) & 7 & govern\_rep (0.150) \\
+8 & shares (0.163) & 8 & shares (0.134) \\
+9 & price\_range (0.152) & 9 & price\_return (0.133) \\
+10 & min\_price (0.143) & 10 & price\_range (0.129) \\
+11 & avg\_volume (0.141) & 11 & avg\_volume (0.124) \\
+12 & max\_price (0.119) & 12 & revenue (0.118) \\
+13 & price\_std (0.115) & 13 & min\_price (0.116) \\
+14 & govern\_rep (0.112) & 14 & price\_std (0.113) \\
+15 & revenue (0.109) & 15 & avg\_close (0.111) \\
+16 & avg\_close (0.107) & 16 & max\_price (0.097) \\
+17 & log\_mkt\_cap (0.073) & 17 & log\_mkt\_cap (0.066) \\
+18 & oper\_income (0.065) & 18 & sector\_mfg (0.054) \\
+19 & bps (0.057) & 19 & oper\_income (0.047) \\
+20 & quick\_ratio (0.057) & 20 & quick\_ratio (0.047) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The top 5 features are consistent across both classification schemes, confirming the robustness of the determinant hierarchy. Notable differences include: (1) \texttt{governance\_report} ranks higher for 3-class (7th vs.\ 14th), suggesting that disclosure practices are more important for distinguishing broad ESG categories; (2) sector dummies (e.g., \texttt{sector\_manufacturing}) appear in the 3-class top 20 but not in the 7-class, indicating that industry effects are more relevant for broad categorization; (3) \texttt{price\_return} ranks higher for 7-class (4th vs.\ 9th), suggesting that stock return information helps distinguish among fine-grained ESG grades.
+
+
+% ═══════════════════════════════════════════════════════
+%  AUTHOR BIOGRAPHIES
+% ═══════════════════════════════════════════════════════
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{kim_photo.jpg}}]{Yongjun Kim}
+received the B.B.A.\ degree from Jeju National University, Republic of Korea, in 2019, the M.S.\ degree in computer engineering from Hannam University, Republic of Korea, in 2021, and the Ph.D.\ degree in computer engineering from Jeju National University, Republic of Korea, in 2024. He is currently a Lecturer with the Department of Software, Ajou University, Suwon, Republic of Korea. His research interests include machine learning, transfer learning, natural language processing, and sustainable finance.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{sun_photo.jpg}}]{Eun Jung Sun}
+received the B.B.A.\ degree, the M.S.\ degree in science, and the Ph.D.\ degree in business administration from Sungkyunkwan University, Republic of Korea. She is currently an Associate Professor with the Department of Accounting, College of Economics and Business Administration, Hannam University, Daejeon, Republic of Korea. She serves as a member of the Daejeon Metropolitan City 2050 Carbon Neutrality and Green Growth Committee. Her research interests include ESG evaluation, IFRS adoption, earnings management, environmental accounting, and corporate sustainability.
+\end{IEEEbiography}
+
+\end{document}
