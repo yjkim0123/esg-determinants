@@ -360,7 +360,7 @@
 \def\pubid#1{\gdef\@pubid{#1}}
 \def\headname#1{\gdef\headName{#1}}
 \ifjtehm
-  \def\headerlogo{\raisebox{-2pt}{\includegraphics[width=7.61pc]{jtehmLogo.png}}}
+  \def\headerlogo{\raisebox{-2pt}{\includegraphics[width=7.61pc]{jtehmLogo.png}}} 
   \def\ps@titlepage{%
      \def\@oddhead{\parbox[t]{\textwidth}{\mbox{}\\[-6.3mm]{\raisebox{5pt}%
        {{\titlepageheaderfont\color{accessblue}\headName}}}%
@@ -397,8 +397,8 @@
      }}
   }
 \else
-  \def\headerlogo{\raisebox{-2pt}{\includegraphics[width=7.61pc]{logo.png}}}
-  \def\headerlogoall{\raisebox{-2pt}{\includegraphics[width=7.61pc]{notaglinelogo.png}}}
+  \def\headerlogo{\raisebox{-2pt}{\includegraphics[width=7.61pc]{images/Logo.png}}} % modified to change image path
+  \def\headerlogoall{\raisebox{-2pt}{\includegraphics[width=7.61pc]{images/notaglineLogo.png}}} % modified to change image path
   \def\ps@titlepage{%
     \def\@oddhead{\parbox[t]{\textwidth}{\mbox{}\\[-6.3mm]\mbox{}\nheaderfont\color{accessblue}\headName\hfill\headerlogo{\raisebox{-2pt}{\,}}\color{black}\vspace*{-1.5mm}\par\hrulefill}}
     \def\@evenhead{\parbox[t]{\textwidth}{\mbox{}\\[-6.3mm]\mbox{}\headerlogo\hfill\nheaderfont\color{accessblue}\headName{\raisebox{-2pt}{\,}}\color{black}\vspace*{-1.5mm}\par\hrulefill}}
@@ -462,7 +462,7 @@
 \newdimen\absht
 \renewenvironment{abstract}
      {\global\setbox99=\hbox\bgroup\noindent%
-      \ifjtehm\else\raisebox{-.8pc}{\includegraphics[width=0.5em]{bullet.png}}\hspace*{1.5mm}\fi%
+      \ifjtehm\else\raisebox{-.8pc}{\includegraphics[width=0.5em]{images/bullet.png}}\hspace*{1.5mm}\fi%% modified to change image path
       \begin{minipage}[t]{\abstractwidth}%
       \abstracttitle\bodyfont%
      }
@@ -476,7 +476,7 @@
 \ifdefined\IEEEkeywords\else\newenvironment{IEEEkeywords}{}{}\fi
 \renewenvironment{keywords}
      {\global\setbox88=\hbox\bgroup\noindent%
-      \ifjtehm\else\raisebox{-.8pc}{\includegraphics[width=0.5em]{bullet.png}}\hspace*{1.5mm}\fi%
+      \ifjtehm\else\raisebox{-.8pc}{\includegraphics[width=0.5em]{images/bullet.png}}\hspace*{1.5mm}\fi%% modified to change image path
       \begin{minipage}[t]{\abstractwidth}%
       \indextitle\bodyfont%
      }
@@ -486,7 +486,7 @@
      }
 \renewenvironment{IEEEkeywords}
      {\global\setbox88=\hbox\bgroup\noindent%
-      \ifjtehm\else\raisebox{-.8pc}{\includegraphics[width=0.5em]{bullet.png}}\hspace*{1.5mm}\fi%
+      \ifjtehm\else\raisebox{-.8pc}{\includegraphics[width=0.5em]{images/bullet.png}}\hspace*{1.5mm}\fi%% modified to change image path
       \begin{minipage}[t]{\abstractwidth}%
       \indextitle\bodyfont%
      }
@@ -836,7 +836,7 @@
 \parskip=0pt\par%
 \noindent{\biographyheadfont\uppercase{#1}\ }\@IEEEgobbleleadPARNLSP}{\relax\par\normalfont}
 
-\def\EOD{\ifaccesseditors\else\mbox{}\newline\hspace*{\fill}\mbox{\rotatebox{90}{\includegraphics[width=0.5em]{bullet.png}}}\fi\global\eoddefinedtrue}
+\def\EOD{\ifaccesseditors\else\mbox{}\newline\hspace*{\fill}\mbox{\rotatebox{90}{\includegraphics[width=0.5em]{images/bullet.png}}}\fi\global\eoddefinedtrue}% modified to change image path
 
 \ifaccesseditors
 \def\bioaddressfont{\sffamily\putfont{T1}{formata}{n}{n}{8}{10}}

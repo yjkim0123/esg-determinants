@@ -1,4 +1,4 @@
-\documentclass[journal]{IEEEtran}
+\documentclass{ieeeaccess}
 
 % ─── IEEE Access mandatory template ───────────────────
 \usepackage{cite}
@@ -30,15 +30,20 @@
 % ═══════════════════════════════════════════════════════
 \title{Machine Learning Analysis of Financial Determinants of Corporate ESG Ratings Using Korean KCGS Data}
 
-\author{
-  Yongjun~Kim
-  and~Eun~Jung~Sun%
-  \thanks{Y. Kim is with the Department of Software, Ajou University, Suwon 16499, Republic of Korea (e-mail: yjkim0123@ajou.ac.kr; ORCID: 0000-0003-4234-4883).}%
-  \thanks{E. J. Sun (corresponding author) is with the Department of Accounting, College of Economics and Business Administration, Hannam University, Daejeon 34430, Republic of Korea (e-mail: belle@hnu.kr).}%
-}
+\author{\uppercase{Yongjun Kim}\authorrefmark{1} and \uppercase{Eun Jung Sun}\authorrefmark{2} (Corresponding Author)}
+\address[1]{Department of Software, Ajou University, Suwon 16499, Republic of Korea (e-mail: yjkim0123@ajou.ac.kr; ORCID: 0000-0003-4234-4883)}
+\address[2]{Department of Accounting, College of Economics and Business Administration, Hannam University, Daejeon 34430, Republic of Korea (e-mail: belle@hnu.kr)}
 
 \markboth{IEEE Access}%
 {Kim and Sun: Machine Learning Analysis of Financial Determinants of Corporate ESG Ratings}
+
+\begin{abstract}
+Environmental, Social, and Governance (ESG) ratings are increasingly central to sustainable investment, yet the financial characteristics that drive these ratings remain insufficiently understood. This study uses machine learning to analyze the determinants of ESG ratings assigned by the Korea Corporate Governance Service (KCGS). Using 3,760 company-year observations spanning 779 KOSPI-listed firms (2021--2025), we evaluate six classification models under nine experimental configurations including ablation studies, temporal validation, and sub-component analysis. Three key findings emerge. First, ESG ratings exhibit strong temporal persistence: the prior-year rating alone achieves 75.8\% accuracy for 3-class prediction. Second, stock market features---particularly market capitalization and trading activity---provide more predictive value than financial statement variables. Third, SHAP analysis reveals differential determinants across sub-components: Environment ratings are most predictable (62.6\%, 7-class) while Governance ratings are most difficult (53.0\%). Temporal validation confirms stable generalization (79.8\% accuracy), and models achieve 64.4\% accuracy for newly listed firms without prior ESG history. These findings offer practical implications for ESG estimation and for understanding the financial characteristics associated with corporate sustainability ratings.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ESG ratings, machine learning, SHAP, KCGS, financial determinants, sustainable finance, XGBoost, interpretable AI
+\end{IEEEkeywords}
 
 \maketitle
 
